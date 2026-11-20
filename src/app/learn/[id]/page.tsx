@@ -1,12 +1,15 @@
 import { Suspense } from "react";
+import { ProtectedRoute } from "@/components/RouteUtils";
 import CoursePlayer from "@/views/CoursePlayer";
 
-// Not wrapped in ProtectedRoute: free courses are open to everyone. For paid courses the player
-// sends signed-out visitors to the login page.
+// Every lesson, free or paid, is for signed-in users only; visitors are sent to the login page
+// and come back here afterwards.
 export default function LearnPage() {
   return (
     <Suspense>
-      <CoursePlayer />
+      <ProtectedRoute>
+        <CoursePlayer />
+      </ProtectedRoute>
     </Suspense>
   );
 }

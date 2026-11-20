@@ -8,6 +8,8 @@ import {
   ChartLineUp, Globe, BookOpen, Lightbulb, CaretLeft, CaretRight, Pause, Play,
 } from "@phosphor-icons/react";
 import { testimonials, learningPaths } from "@/data/courses";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 import { useCatalog } from "@/context/CatalogContext";
 import { gsap, useGSAP } from "@/utils/gsap";
 
@@ -20,7 +22,7 @@ const ICONS: Record<string, typeof Code> = {
 const FAQS = [
   { q: "Do I need any prior experience to start a course?", a: "No. Most Lop-rig courses are designed for absolute beginners, and each course page clearly lists any requirements before you enroll." },
   { q: "Can I access courses on my phone?", a: "Yes. Lop-rig works on desktop, tablet, and mobile, so you can learn from anywhere in Bhutan with an internet connection." },
-  { q: "What payment methods are supported?", a: "You can pay using Mobile Banking, Bank Transfer, Card, or a Digital Wallet during checkout. All payment flows shown are for demo purposes." },
+  { q: "What payment methods are supported?", a: "Pay straight from your bank account through the RMA payment gateway, or scan Lop-rig's QR code with mBoB, mPAY, DK Bank or any Bhutanese bank app. Your course unlocks once the payment is checked." },
   { q: "Do I get a certificate after finishing a course?", a: "Yes, every course includes a certificate of completion once you finish 100% of the lessons." },
 ];
 
@@ -61,6 +63,13 @@ export default function Home() {
   // (Not on hover: the hero fills the screen, so the mouse is almost always over it.)
   const [heroIdx, setHeroIdx] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
+  const { user } = useAuth();
+  const router = useRouter();
+
+  // This is the public landing page; signed-in students have their own home.
+  useEffect(() => {
+    if (user?.role === "STUDENT") router.replace("/dashboard");
+  }, [user, router]);
 
   useEffect(() => {
     if (heroPaused || reducedMotion) return;
@@ -259,7 +268,7 @@ export default function Home() {
                     aria-expanded={activeAccordion === i}
                     onKeyDown={(e) => e.key === "Enter" && setActiveAccordion(i)}
                   >
-                    <Icon size={24} weight="duotone" className="text-gold-dark" />
+                    <Icon size={24} weight="bold" className="text-gold-dark" />
                     <span className="text-xs font-bold text-ink-strong whitespace-nowrap font-display">{cat.title}</span>
                     <div className={`overflow-hidden transition-all duration-300 ${activeAccordion === i ? "max-h-16 opacity-100 mt-2" : "max-h-0 opacity-0"}`}>
                       <span className="text-xs text-ink-muted">{cat.count} courses</span>
@@ -270,18 +279,14 @@ export default function Home() {
             </div>
 
             <div className="bg-bg-soft rounded-xl p-8 flex flex-col gap-4 group hover:-translate-y-1 transition-transform duration-500 overflow-hidden">
-              <div className="w-[52px] h-[52px] rounded-xl flex items-center justify-center bg-gold text-ink-strong transition-transform duration-700 group-hover:scale-110">
-                <Certificate size={24} weight="duotone" />
-              </div>
+              <Certificate size={34} weight="bold" className="text-gold-dark transition-transform duration-700 group-hover:scale-110" />
               <h3 className="text-base font-semibold font-display">Earn certificates</h3>
               <p className="text-ink-muted text-[0.85rem] leading-relaxed">Finish any course and receive a verified certificate for your career.</p>
             </div>
 
             <div className="bg-ink-strong rounded-xl p-8 flex flex-col gap-4 group hover:-translate-y-1 transition-transform duration-500 overflow-hidden relative">
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_0%,rgba(255,182,6,0.22)_0%,transparent_60%)]" />
-              <div className="w-[52px] h-[52px] rounded-xl flex items-center justify-center bg-gold text-ink-strong transition-transform duration-700 group-hover:scale-110 relative">
-                <Rocket size={24} weight="duotone" />
-              </div>
+              <Rocket size={34} weight="bold" className="text-gold relative transition-transform duration-700 group-hover:scale-110" />
               <h3 className="text-base font-semibold font-display text-white relative">Learn at your pace</h3>
               <p className="text-white/60 text-[0.85rem] leading-relaxed relative">Pause, resume, revisit. Project-based lessons, never endless theory.</p>
             </div>

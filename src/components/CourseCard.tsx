@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Clock, Users, Heart, ChartBar } from "@phosphor-icons/react";
+import { Clock, Users, Heart, ChartBar, LockSimple, CheckCircle } from "@phosphor-icons/react";
 import type { Course } from "@/types";
 import CourseThumb from "@/components/CourseThumb";
 import { useEnrollment } from "@/context/EnrollmentContext";
@@ -9,10 +9,13 @@ import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 
 export default function CourseCard({ course }: { course: Course }) {
-  const { toggleSaved, enrollments } = useEnrollment();
+  const { toggleSaved, enrollments, isEnrolled, getProgress } = useEnrollment();
   const { user } = useAuth();
   const { push } = useToast();
   const saved = Boolean(enrollments[course.id]?.saved);
+  const enrolled = Boolean(user) && isEnrolled(course.id);
+  // A course's page lists its lessons, so visitors go through the login page first (and come back).
+  const href = user ? `/courses/${course.id}` : `/login?from=${encodeURIComponent(`/courses/${course.id}`)}`;
 
   const handleSave = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -30,10 +33,14 @@ export default function CourseCard({ course }: { course: Course }) {
   };
 
   return (
-    <Link href={`/courses/${course.id}`} className="group block rounded-xl overflow-hidden bg-white border-2 border-line hover:border-gold hover:shadow-[0_8px_32px_rgba(255,182,6,0.1)] transition-all duration-300 hover:-translate-y-1">
+    <Link href={href} className="group block rounded-xl overflow-hidden bg-white border-2 border-line hover:border-gold hover:shadow-[0_8px_32px_rgba(255,182,6,0.1)] transition-all duration-300 hover:-translate-y-1">
       <div className="relative overflow-hidden">
         <CourseThumb course={course} />
-        {course.bestseller && (
+        {enrolled ? (
+          <span className="absolute top-3 left-3 bg-[#10213a] text-white text-[0.65rem] font-bold px-3 py-1 rounded-[4px] tracking-wider uppercase inline-flex items-center gap-1">
+            <CheckCircle size={11} weight="fill" className="text-gold" /> Enrolled · {getProgress(course.id)}%
+          </span>
+        ) : course.bestseller && (
           <span className="absolute top-3 left-3 bg-gold text-ink-strong text-[0.65rem] font-bold px-3 py-1 rounded-[4px] tracking-wider uppercase">
             Bestseller
           </span>
@@ -64,6 +71,11 @@ export default function CourseCard({ course }: { course: Course }) {
           )}
           {course.discountPrice > 0 && course.discountPrice < course.price && (
             <span className="text-xs text-ink-muted line-through">Nu. {course.price.toLocaleString()}</span>
+          )}
+          {!user && (
+            <span className="ml-auto inline-flex items-center gap-1 text-[0.7rem] font-semibold text-ink-muted group-hover:text-gold-dark transition-colors">
+              <LockSimple size={12} weight="bold" /> Log in to view
+            </span>
           )}
         </div>
       </div>

@@ -139,13 +139,17 @@ class FreeCourseOpenAccessTests(APITestCase):
         self.free = make_course("free-course", price="0", lessons=2)
         self.paid = make_course("paid-course", price="499", lessons=2)
 
-    def test_visitors_watch_every_lesson_of_a_free_course(self):
+    def test_free_course_is_for_signed_in_users_only(self):
         locked = lessons_of(self.free)[1]
         self.assertFalse(locked.is_preview)
+        self.assertEqual(self.client.get(f"/api/v1/learning/lessons/{locked.id}/").status_code, 401)
+        self.assertEqual(self.client.get("/api/v1/learning/courses/free-course/").status_code, 401)
+
+        self.client.force_authenticate(make_user())
         self.assertEqual(self.client.get(f"/api/v1/learning/lessons/{locked.id}/").status_code, 200)
         player = self.client.get("/api/v1/learning/courses/free-course/")
         self.assertEqual(player.status_code, 200)
-        self.assertEqual(player.data["status"], "OPEN")
+        self.assertEqual(player.data["status"], "ACTIVE")  # students are enrolled quietly
         self.assertEqual(player.data["progress"]["total_lessons"], 2)
 
     def test_students_are_enrolled_quietly_so_progress_counts(self):

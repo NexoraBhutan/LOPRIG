@@ -51,7 +51,7 @@ class CourseProgress:
 
 
 def is_open_course(course: Course) -> bool:
-    """Free, admin-approved courses: anyone can watch every lesson, no enrollment or login needed."""
+    """Free, admin-approved courses: any signed-in student can watch every lesson without paying."""
     return course.status == Course.Status.PUBLISHED and course.is_free
 
 
@@ -66,7 +66,9 @@ def require_access(student, course: Course) -> Enrollment:
 
 
 def check_lesson_access(user, lesson: Lesson) -> Enrollment | None:
-    """Free published courses and preview lessons are open to everyone; the rest needs an enrollment."""
+    """Signed-in users only. Free published courses and preview lessons need no enrollment; the rest do."""
+    if not user.is_authenticated:
+        raise NotAuthenticated()
     course = lesson.module.course
     if is_open_course(course):
         return require_access(user, course) if user.is_authenticated and user.is_student else None

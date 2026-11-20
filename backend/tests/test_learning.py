@@ -18,7 +18,9 @@ class LessonAccessTests(APITestCase):
         self.course = make_course("python-101", price="500")
         self.preview, self.locked, _ = lessons_of(self.course)
 
-    def test_preview_lesson_is_public(self):
+    def test_preview_lesson_needs_sign_in_but_no_enrollment(self):
+        self.assertEqual(self.client.get(f"/api/v1/learning/lessons/{self.preview.id}/").status_code, 401)
+        self.client.force_authenticate(self.student)
         res = self.client.get(f"/api/v1/learning/lessons/{self.preview.id}/")
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.data["video"], {"source": "FILE", "url": "https://videos.example.com/python-101/1"})

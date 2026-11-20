@@ -3,7 +3,7 @@ from rest_framework.test import APITestCase
 
 from apps.courses.models import Course
 
-from .factories import make_category, make_course
+from .factories import make_category, make_course, make_user
 
 
 class CatalogueTests(APITestCase):
@@ -24,7 +24,13 @@ class CatalogueTests(APITestCase):
         self.assertNotIn("secret-draft", self.slugs(res))
         self.assertEqual(res.data["count"], 3)
 
+    def test_detail_needs_sign_in(self):
+        self.assertEqual(self.client.get("/api/v1/courses/paid-java/").status_code, 401)
+        self.client.force_authenticate(make_user())
+        self.assertEqual(self.client.get("/api/v1/courses/paid-java/").status_code, 200)
+
     def test_unpublished_detail_is_404(self):
+        self.client.force_authenticate(make_user())
         self.assertEqual(self.client.get("/api/v1/courses/secret-draft/").status_code, 404)
 
     def test_filters(self):
@@ -50,6 +56,7 @@ class CatalogueTests(APITestCase):
         self.assertEqual(set(course["instructor"]), {"name", "title", "avatar"})  # never the email
 
     def test_detail_outline_never_leaks_lesson_content(self):
+        self.client.force_authenticate(make_user())
         res = self.client.get("/api/v1/courses/paid-java/")
         self.assertEqual(res.status_code, 200)
         lesson = res.data["curriculum"][0]["lessons"][1]

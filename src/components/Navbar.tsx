@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { MagnifyingGlass, List, X, CaretDown, House, GraduationCap, User, SignOut, Fire, Diamond, Chalkboard, ShieldCheck } from "@phosphor-icons/react";
+import { MagnifyingGlass, List, X, Fire, Diamond } from "@phosphor-icons/react";
 import { usesSiteChrome } from "@/utils/routes";
 import { useAuth } from "@/context/AuthContext";
 import { useEnrollment } from "@/context/EnrollmentContext";
@@ -14,11 +14,20 @@ import NotificationBell from "@/components/NotificationBell";
 import SiteSearch from "@/components/SiteSearch";
 import type { NavLinkItem } from "@/types";
 
-const NAV_LINKS: NavLinkItem[] = [
+const PUBLIC_LINKS: NavLinkItem[] = [
   { to: "/", label: "Home" },
   { to: "/courses", label: "Courses" },
   { to: "/categories", label: "Categories" },
   { to: "/about", label: "About" },
+];
+
+// Signed-in students get their own home and the help centre instead of the marketing pages.
+const LEARNER_LINKS: NavLinkItem[] = [
+  { to: "/dashboard", label: "Home" },
+  { to: "/courses", label: "Courses" },
+  { to: "/categories", label: "Categories" },
+  { to: "/feedback", label: "Feedback" },
+  { to: "/help", label: "Help" },
 ];
 
 /**
@@ -37,32 +46,29 @@ function useIsActive() {
 }
 
 export default function Navbar() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { streak, xp } = useEnrollment();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const profileRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
   const pathname = usePathname() ?? "/";
   const isActive = useIsActive();
   const isTeacher = user?.role === "TEACHER";
   const isAdmin = user?.role === "ADMIN";
   const isStudent = user?.role === "STUDENT";
 
-  // The account menu only offers what this role uses: learners get their learning pages,
-  // teachers and admins get their portal instead.
+  // The phone menu adds what this role uses: learners get their learning pages, teachers and
+  // admins their portal, and everyone their profile (where logging out is).
   const accountLinks = isAdmin
-    ? [{ to: "/admin", label: "Admin dashboard", icon: ShieldCheck, strong: true }]
+    ? [{ to: "/admin", label: "Admin dashboard" }]
     : isTeacher
-      ? [{ to: "/teach", label: "Teacher portal", icon: Chalkboard, strong: true }]
+      ? [{ to: "/teach", label: "Teacher portal" }]
       : [
-          { to: "/dashboard", label: "Dashboard", icon: House, strong: false },
-          { to: "/my-learning", label: "My Learning", icon: GraduationCap, strong: false },
+          { to: "/dashboard", label: "Home" },
+          { to: "/my-learning", label: "My Learning" },
         ];
-  const menuLinks = [...accountLinks, { to: "/profile", label: "Profile", icon: User, strong: false }];
+  const menuLinks = [...accountLinks, { to: "/profile", label: "Profile" }];
 
   useEffect(() => {
     const sentinel = document.createElement("div");
@@ -71,16 +77,6 @@ export default function Navbar() {
     const io = new IntersectionObserver(([e]) => setScrolled(!e.isIntersecting));
     io.observe(sentinel);
     return () => { io.disconnect(); sentinel.remove(); };
-  }, []);
-
-  useEffect(() => {
-    const onInteract = (e: MouseEvent | KeyboardEvent) => {
-      if (e.type === "mousedown" && profileRef.current && !profileRef.current.contains(e.target as Node)) setProfileOpen(false);
-      if (e.type === "keydown" && (e as KeyboardEvent).key === "Escape") setProfileOpen(false);
-    };
-    document.addEventListener("mousedown", onInteract);
-    document.addEventListener("keydown", onInteract);
-    return () => { document.removeEventListener("mousedown", onInteract); document.removeEventListener("keydown", onInteract); };
   }, []);
 
   // Focus trap for mobile menu
@@ -105,8 +101,10 @@ export default function Navbar() {
   const closeSearch = useCallback(() => setSearchOpen(false), []);
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const NAV_LINKS = isStudent ? LEARNER_LINKS : PUBLIC_LINKS;
+  const homeHref = isStudent ? "/dashboard" : "/";
   const navClass = (to: string, end = false) =>
-    `px-4 py-2 rounded-full text-sm font-medium transition-colors ${isActive(to, end) ? "bg-ink-strong text-white" : "text-ink hover:bg-white"}`;
+    `px-4 py-2 rounded-full text-sm font-medium transition-colors ${isActive(to, end) ? (isStudent ? "bg-[#10213a] text-white" : "bg-ink-strong text-white") : "text-ink hover:bg-white"}`;
   const mobileNavClass = (to: string, end = false) =>
     `px-5 py-3.5 rounded-xl text-base font-medium transition-colors no-underline ${isActive(to, end) ? "bg-gold-soft text-gold-dark" : "text-ink hover:bg-bg-soft"}`;
 
@@ -115,13 +113,13 @@ export default function Navbar() {
   return (
     <header className="fixed top-4 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none">
       <div className={`pointer-events-auto w-full max-w-[1280px] flex items-center justify-between h-[64px] pl-5 pr-3 rounded-full transition-all duration-500 ${scrolled ? "aw-glass-pill shadow-elevated" : "bg-white/70 backdrop-blur-xl border border-white/60 shadow-soft"}`}>
-        <Link href="/" className="flex-shrink-0" onClick={closeMenu}>
+        <Link href={homeHref} className="flex-shrink-0" onClick={closeMenu}>
           <Logo tone="gold" />
         </Link>
 
         <nav className="hidden lg:flex items-center gap-1 bg-bg-soft/70 rounded-full p-1" aria-label="Primary">
           {NAV_LINKS.map((link) => (
-            <Link key={link.to} href={link.to} className={navClass(link.to, link.to === "/")}>
+            <Link key={link.to} href={link.to} className={navClass(link.to, link.to === homeHref)}>
               {link.label}
             </Link>
           ))}
@@ -157,26 +155,16 @@ export default function Navbar() {
                 </span>
               </div>}
               <NotificationBell />
-              <div className="relative" ref={profileRef}>
-                <button className="flex items-center gap-2 bg-transparent border-none cursor-pointer px-2 py-1 rounded-lg hover:bg-bg-soft transition-colors" onClick={() => setProfileOpen((o) => !o)} aria-expanded={profileOpen}>
-                  <UserAvatar name={user.name} src={user.avatar} color={user.avatarColor} className="w-8 h-8 text-xs" />
-                  <span className="hidden sm:block text-sm font-medium text-ink-strong">{user.name.split(" ")[0]}</span>
-                  <CaretDown size={13} className={`text-ink-muted transition-transform ${profileOpen ? "rotate-180" : ""}`} />
-                </button>
-                {profileOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-52 bg-white border-2 border-line rounded-xl shadow-elevated overflow-hidden z-50">
-                    {menuLinks.map(({ to, label, icon: Icon, strong }) => (
-                      <Link key={to} href={to} onClick={() => setProfileOpen(false)} className={`flex items-center gap-3 px-5 py-3 text-sm hover:bg-bg-soft transition-colors no-underline ${strong ? "font-bold text-ink-strong" : "text-ink"}`}>
-                        <Icon size={15} weight="duotone" className="text-gold-dark" /> {label}
-                      </Link>
-                    ))}
-                    <div className="border-t border-line" />
-                    <button className="flex items-center gap-3 w-full px-5 py-3 text-sm text-red hover:bg-red-soft transition-colors bg-transparent border-none cursor-pointer text-left" onClick={() => { logout(); setProfileOpen(false); router.push("/"); }}>
-                      <SignOut size={15} weight="duotone" /> Log out
-                    </button>
-                  </div>
-                )}
-              </div>
+              {/* Straight to the profile page; logging out lives there, behind a confirmation. */}
+              <Link
+                href="/profile"
+                onClick={closeMenu}
+                aria-label={`Your profile, ${user.name}`}
+                className={`flex items-center gap-2 px-2 py-1 rounded-full no-underline transition-colors ${isActive("/profile") ? "bg-white ring-2 ring-[#10213a]/15" : "hover:bg-bg-soft"}`}
+              >
+                <UserAvatar name={user.name} src={user.avatar} color={user.avatarColor} className="w-8 h-8 text-xs" />
+                <span className="hidden sm:block text-sm font-medium text-ink-strong pr-1">{user.name.split(" ")[0]}</span>
+              </Link>
             </>
           ) : (
             <div className="hidden lg:flex items-center gap-2">
@@ -219,16 +207,15 @@ export default function Navbar() {
           >
             <nav className="flex flex-col p-6 gap-1">
               {NAV_LINKS.map((link) => (
-                <Link key={link.to} href={link.to} onClick={closeMenu} className={mobileNavClass(link.to, link.to === "/")}>
+                <Link key={link.to} href={link.to} onClick={closeMenu} className={mobileNavClass(link.to, link.to === homeHref)}>
                   {link.label}
                 </Link>
               ))}
               {user ? (
                 <>
-                  {menuLinks.map(({ to, label }) => (
+                  {menuLinks.filter(({ to }) => !NAV_LINKS.some((n) => n.to === to)).map(({ to, label }) => (
                     <Link key={to} href={to} onClick={closeMenu} className={mobileNavClass(to)}>{label}</Link>
                   ))}
-                  <button className="w-full text-left px-5 py-3.5 rounded-xl text-base font-medium text-red hover:bg-red-soft transition-colors bg-transparent border-none cursor-pointer mt-4" onClick={() => { logout(); closeMenu(); router.push("/"); }}>Log out</button>
                 </>
               ) : (
                 <div className="flex flex-col gap-3 mt-4">

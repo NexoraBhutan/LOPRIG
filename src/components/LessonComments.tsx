@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CaretDown, CaretUp, ChatCircleText, Trash } from "@phosphor-icons/react";
+import { CaretDown, CaretUp, ChatCircleText, CheckCircle, Trash } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import UserAvatar from "@/components/UserAvatar";
@@ -143,7 +143,12 @@ function CommentItem({
 }
 
 /** The discussion under a lesson: everyone who can watch it can read it; learners in the course post. */
-export default function LessonComments({ lessonId, loginHref }: { lessonId: number; loginHref: string }) {
+export default function LessonComments({ lessonId, loginHref, focusId = null }: {
+  lessonId: number;
+  loginHref: string;
+  /** A thread to open and bring into view, e.g. from a "replied to your comment" notification. */
+  focusId?: number | null;
+}) {
   const { user } = useAuth();
   const { push } = useToast();
   const [data, setData] = useState<CommentList | null>(null);
@@ -158,12 +163,21 @@ export default function LessonComments({ lessonId, loginHref }: { lessonId: numb
     setReplyTo(null);
     setOpen(new Set());
     api<CommentList>(`/learning/lessons/${lessonId}/comments/`)
-      .then((res) => alive && setData(res))
+      .then((res) => {
+        if (!alive) return;
+        setData(res);
+        if (focusId && res.results.some((c) => c.id === focusId)) {
+          setOpen(new Set([focusId]));
+          requestAnimationFrame(() =>
+            document.getElementById(`comment-${focusId}`)?.scrollIntoView({ behavior: "smooth", block: "center" }),
+          );
+        }
+      })
       .catch(() => alive && setFailed(true));
     return () => {
       alive = false;
     };
-  }, [lessonId]);
+  }, [lessonId, focusId]);
 
   const post = async (body: string, parent?: number): Promise<boolean> => {
     try {
@@ -239,8 +253,13 @@ export default function LessonComments({ lessonId, loginHref }: { lessonId: numb
         )}
         {data?.results.map((c) => {
           const showReplies = open.has(c.id);
+          const answered = c.replies.some((r) => r.is_instructor);
           return (
-            <div key={c.id}>
+            <div
+              key={c.id}
+              id={`comment-${c.id}`}
+              className={`scroll-mt-28 ${c.id === focusId ? "-mx-3 px-3 py-3 rounded-2xl bg-gold-soft/60" : ""}`}
+            >
               <CommentItem comment={c} onReply={user ? () => setReplyTo(c.id) : undefined} onDelete={remove} />
               <div className="pl-12">
                 {replyTo === c.id && (
@@ -255,15 +274,22 @@ export default function LessonComments({ lessonId, loginHref }: { lessonId: numb
                   </div>
                 )}
                 {c.replies.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => toggle(c.id)}
-                    aria-expanded={showReplies}
-                    className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 -ml-3 rounded-full text-xs font-bold text-gold-dark bg-transparent border-none hover:bg-gold-soft cursor-pointer"
-                  >
-                    {showReplies ? <CaretUp size={13} weight="bold" /> : <CaretDown size={13} weight="bold" />}
-                    {c.replies.length} {c.replies.length === 1 ? "reply" : "replies"}
-                  </button>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => toggle(c.id)}
+                      aria-expanded={showReplies}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 -ml-3 rounded-full text-xs font-bold text-gold-dark bg-transparent border-none hover:bg-gold-soft cursor-pointer"
+                    >
+                      {showReplies ? <CaretUp size={13} weight="bold" /> : <CaretDown size={13} weight="bold" />}
+                      {c.replies.length} {c.replies.length === 1 ? "reply" : "replies"}
+                    </button>
+                    {answered && (
+                      <span className="inline-flex items-center gap-1 text-[0.65rem] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                        <CheckCircle size={12} weight="bold" /> Instructor replied
+                      </span>
+                    )}
+                  </div>
                 )}
                 {showReplies && (
                   <div className="mt-3 flex flex-col gap-4">

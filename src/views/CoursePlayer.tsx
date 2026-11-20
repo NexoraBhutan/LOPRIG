@@ -98,6 +98,8 @@ export default function CoursePlayer() {
   const [notesOpen, setNotesOpen] = useState(false);
   // A chapter quiz shown in place of the video; null = a lesson is showing.
   const [activeQuizId, setActiveQuizId] = useState<number | null>(null);
+  // The comment thread a notification linked to (?comment=), opened under its lesson.
+  const [linkedComment, setLinkedComment] = useState<{ lesson: number; comment: number } | null>(null);
   // Lessons saved for offline (encrypted, inside Lop-rig only), and the active one's in-memory link.
   const [offline, setOffline] = useState<Map<number, SavedLesson>>(new Map());
   const [offlinePlay, setOfflinePlay] = useState<{ lessonId: number; url: string } | null>(null);
@@ -118,6 +120,8 @@ export default function CoursePlayer() {
         const lessonParam = Number(params.get("lesson"));
         const linked = res.modules.some((m) => m.lessons.some((l) => l.id === lessonParam)) ? lessonParam : undefined;
         setActiveLessonId(linked ?? res.last_lesson ?? first);
+        const commentParam = Number(params.get("comment"));
+        if (linked && commentParam) setLinkedComment({ lesson: linked, comment: commentParam });
         openedLesson.current = res.last_lesson ?? first;
         const quizParam = Number(params.get("quiz"));
         if (quizParam && res.modules.some((m) => m.quiz?.id === quizParam)) setActiveQuizId(quizParam);
@@ -648,7 +652,11 @@ export default function CoursePlayer() {
         {/* Comments */}
         {activeLesson && activeQuizId === null && (
           <div className="min-w-0 lg:col-start-1">
-            <LessonComments lessonId={activeLesson.id} loginHref={loginHref} />
+            <LessonComments
+              lessonId={activeLesson.id}
+              loginHref={loginHref}
+              focusId={linkedComment?.lesson === activeLesson.id ? linkedComment.comment : null}
+            />
           </div>
         )}
       </div>

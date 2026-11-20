@@ -26,7 +26,7 @@ export default function Rules() {
             { icon: BookOpen, title: "No sharing", text: "Videos, links and materials are for you alone." },
           ].map(({ icon: Icon, title, text }) => (
             <li key={title} className="rounded-2xl bg-ink-strong text-white p-5">
-              <Icon size={26} weight="duotone" className="text-gold" />
+              <Icon size={28} weight="bold" className="text-gold" />
               <p className="font-semibold mt-3">{title}</p>
               <p className="text-sm text-white/65 mt-1">{text}</p>
             </li>
@@ -39,9 +39,7 @@ export default function Rules() {
             return (
               <li key={section.title} className="bg-white border-2 border-line rounded-2xl p-6 md:p-7">
                 <h2 className="flex items-center gap-3 font-semibold text-ink-strong text-lg">
-                  <span className="w-10 h-10 rounded-xl bg-gold-soft text-gold-dark flex items-center justify-center flex-shrink-0">
-                    <Icon size={20} weight="duotone" />
-                  </span>
+                  <Icon size={24} weight="bold" className="text-gold-dark flex-shrink-0" />
                   <span>{i + 1}. {section.title}</span>
                 </h2>
                 <ul className="mt-4 flex flex-col gap-2.5 pl-1">

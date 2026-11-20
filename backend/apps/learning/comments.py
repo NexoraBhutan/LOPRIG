@@ -4,8 +4,12 @@ Who can do what:
 - read comments: anyone who can watch the lesson, plus the course's teacher and admins;
 - post: enrolled students (or students on a free course), the course's teacher, admins;
 - delete: the author, the course's teacher, admins (deleting a comment removes its replies).
+Teachers also get an inbox of every thread on their lessons (/learning/comments/received/), with
+the ones still waiting for them counted on the portal menu.
 Views are unique students: one LessonView row per student per lesson.
 """
+from django.db.models import BigIntegerField, Count, F, OuterRef, Q, Subquery
+from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
@@ -18,6 +22,7 @@ from rest_framework.views import APIView
 from apps.courses.models import Lesson
 from apps.notifications.models import Notification
 from apps.notifications.services import notify
+from apps.users.permissions import IsTeacher
 
 from . import services
 from .models import LessonComment, LessonView
@@ -27,17 +32,26 @@ PREVIEW_CHARS = 120
 
 
 def _notify_about(comment: LessonComment) -> None:
-    """A reply tells the person replied to; a new comment tells the course's teacher. Never yourself."""
+    """A reply tells the person replied to; a new comment tells the course's teacher. Never yourself.
+
+    A student following up in a thread the teacher has answered tells the teacher too, so the
+    conversation doesn't stall after the first answer.
+    """
     lesson = comment.lesson
     course = lesson.module.course
     body = comment.body if len(comment.body) <= PREVIEW_CHARS else f"{comment.body[:PREVIEW_CHARS]}…"
-    data = {"course": course.slug, "lesson": lesson.id}
+    data = {"course": course.slug, "lesson": lesson.id, "comment": comment.parent_id or comment.id}
     who = comment.author.name
-    if comment.parent and comment.parent.author_id != comment.author_id:
-        notify(comment.parent.author, Notification.Kind.COMMENT, f"{who} replied to your comment",
+    parent = comment.parent
+    if parent and parent.author_id != comment.author_id:
+        notify(parent.author, Notification.Kind.COMMENT, f"{who} replied to your comment",
                f"On “{lesson.title}”: {body}", data=data)
-    elif not comment.parent and course.teacher_id != comment.author_id:
+    if not parent and course.teacher_id != comment.author_id:
         notify(course.teacher, Notification.Kind.COMMENT, f"New question on “{lesson.title}”",
+               f"{who}: {body}", data=data)
+    elif (parent and course.teacher_id not in (comment.author_id, parent.author_id)
+          and parent.replies.filter(author_id=course.teacher_id).exists()):
+        notify(course.teacher, Notification.Kind.COMMENT, f"New reply on “{lesson.title}”",
                f"{who}: {body}", data=data)
 
 
@@ -176,3 +190,106 @@ class LessonViewView(APIView):
         if request.user.is_student:  # teachers and admins checking a lesson don't count
             LessonView.objects.get_or_create(lesson=lesson, student=request.user)
         return Response({"views": LessonView.objects.filter(lesson=lesson).count()})
+
+
+# --- The teacher's inbox ---------------------------------------------------------------------
+
+MAX_INBOX = 100  # threads returned per request, most recent activity first
+
+
+def received_threads(teacher):
+    """Top-level comments on the teacher's lessons, with who spoke last and when.
+
+    A thread waits for the teacher while its last message (the comment itself, or its newest
+    reply) is from someone else.
+    """
+    latest = LessonComment.objects.filter(parent=OuterRef("pk")).order_by("-created_at")
+    return (
+        LessonComment.objects.filter(parent__isnull=True, lesson__module__course__teacher=teacher)
+        .annotate(
+            last_author=Coalesce(Subquery(latest.values("author_id")[:1]), F("author_id"),
+                                 output_field=BigIntegerField()),
+            last_at=Coalesce(Subquery(latest.values("created_at")[:1]), F("created_at")),
+        )
+    )
+
+
+class ReceivedCommentSerializer(LessonCommentSerializer):
+    lesson = serializers.SerializerMethodField()
+    course = serializers.SerializerMethodField()
+    needs_reply = serializers.SerializerMethodField()
+    last_at = serializers.DateTimeField(read_only=True)
+
+    class Meta(LessonCommentSerializer.Meta):
+        fields = [*LessonCommentSerializer.Meta.fields, "lesson", "course", "needs_reply", "last_at"]
+
+    def get_lesson(self, obj) -> dict:
+        return {"id": obj.lesson_id, "title": obj.lesson.title}
+
+    def get_course(self, obj) -> dict:
+        course = obj.lesson.module.course
+        return {"slug": course.slug, "title": course.title}
+
+    def get_needs_reply(self, obj) -> bool:
+        return obj.last_author != self.context["teacher_id"]
+
+
+class ReceivedCommentsView(APIView):
+    """GET: the teacher's comment inbox.
+
+    Filters: status=open (waiting for the teacher) or answered, course=<slug>, q=<text>.
+    Replying and deleting use the lesson discussion endpoints, so students see the same thread.
+    """
+
+    permission_classes = [IsAuthenticated, IsTeacher]
+
+    def get(self, request):
+        teacher = request.user
+        threads = received_threads(teacher)
+        everything = LessonComment.objects.filter(parent__isnull=True, lesson__module__course__teacher=teacher)
+        courses = (
+            everything.values(slug=F("lesson__module__course__slug"), title=F("lesson__module__course__title"))
+            .annotate(count=Count("id")).order_by("title")
+        )
+        summary = {
+            "total": everything.count(),
+            "open": threads.exclude(last_author=teacher.pk).count(),
+            "courses": list(courses),
+        }
+
+        status_filter = request.query_params.get("status")
+        if status_filter == "open":
+            threads = threads.exclude(last_author=teacher.pk)
+        elif status_filter == "answered":
+            threads = threads.filter(last_author=teacher.pk)
+        if course := request.query_params.get("course"):
+            threads = threads.filter(lesson__module__course__slug=course)
+        if q := request.query_params.get("q", "").strip():
+            matching = LessonComment.objects.filter(
+                Q(body__icontains=q) | Q(author__name__icontains=q) | Q(lesson__title__icontains=q)
+            )
+            threads = threads.filter(
+                Q(pk__in=matching.filter(parent__isnull=True).values("id"))
+                | Q(pk__in=matching.filter(parent__isnull=False).values("parent_id"))
+            )
+
+        threads = (
+            threads.select_related("author", "lesson__module__course")
+            .prefetch_related("replies__author")
+            .order_by("-last_at")[:MAX_INBOX]
+        )
+        context = {"request": request, "teacher_id": teacher.pk, "moderator": True}
+        return Response({
+            "summary": summary,
+            "results": ReceivedCommentSerializer(threads, many=True, context=context).data,
+        })
+
+
+class ReceivedCommentsCountView(APIView):
+    """How many threads are waiting for the teacher: the number on the portal menu."""
+
+    permission_classes = [IsAuthenticated, IsTeacher]
+
+    @extend_schema(responses=inline_serializer("OpenComments", {"count": serializers.IntegerField()}))
+    def get(self, request):
+        return Response({"count": received_threads(request.user).exclude(last_author=request.user.pk).count()})

@@ -16,6 +16,7 @@ api_v1 = [
     path("notifications/", include("apps.notifications.urls")),
     path("teach/", include("apps.teaching.urls")),
     path("manage/", include("apps.platform_admin.urls")),
+    path("feedback/", include("apps.feedback.urls")),
 ]
 
 urlpatterns = [

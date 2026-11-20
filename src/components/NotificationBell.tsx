@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Bell, BookOpen, Certificate, ChatCircleText, Checks, Clock, CreditCard, Exam, Info, PlayCircle,
+  Bell, BookOpen, Certificate, ChatCircleText, Checks, Clock, CreditCard, Exam, Info, PlayCircle, Star,
   type Icon,
 } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { timeAgo } from "@/lib/teach";
 
-type Kind = "ENROLLMENT" | "PAYMENT" | "COURSE_COMPLETED" | "QUIZ_REVIEW" | "COMMENT" | "REMINDER" | "SYSTEM";
+type Kind = "ENROLLMENT" | "PAYMENT" | "COURSE_COMPLETED" | "QUIZ_REVIEW" | "COMMENT" | "REMINDER" | "FEEDBACK" | "SYSTEM";
 
 interface AppNotification {
   id: number;
@@ -31,6 +31,7 @@ const KIND_STYLE: Record<Kind, { icon: Icon; tone: string }> = {
   QUIZ_REVIEW: { icon: Exam, tone: "bg-violet-100 text-violet-700" },
   COMMENT: { icon: ChatCircleText, tone: "bg-orange-100 text-orange-700" },
   REMINDER: { icon: PlayCircle, tone: "bg-red-soft text-red-dark" },
+  FEEDBACK: { icon: Star, tone: "bg-amber-100 text-amber-700" },
   SYSTEM: { icon: Info, tone: "bg-bg-sunken text-ink" },
 };
 

@@ -6,7 +6,7 @@ from django.db.models import Count, Prefetch, Q
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers
 from rest_framework import generics, status
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -58,7 +58,9 @@ class CourseListView(generics.ListAPIView):
 
 
 class CourseDetailView(generics.RetrieveAPIView):
-    permission_classes = [AllowAny]
+    """A course's page: outline, teacher and curriculum. Only for signed-in users, so lessons stay private."""
+
+    permission_classes = [IsAuthenticated]
     serializer_class = CourseDetailSerializer
     lookup_field = "slug"
 

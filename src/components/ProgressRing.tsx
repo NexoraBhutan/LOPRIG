@@ -49,8 +49,9 @@ export default function ProgressRing({
         {tone === "brand" && (
           <defs>
             <linearGradient id={gradId} x1="0" y1="0" x2={size} y2={size} gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#ffb606" />
-              <stop offset="100%" stopColor="#c88e00" />
+              {/* Brand orange, light to deep. */}
+              <stop offset="0%" stopColor="#ff8a1f" />
+              <stop offset="100%" stopColor="#e85d00" />
             </linearGradient>
           </defs>
         )}

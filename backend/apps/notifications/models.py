@@ -10,6 +10,7 @@ class Notification(models.Model):
         QUIZ_REVIEW = "QUIZ_REVIEW", "Quiz review"
         COMMENT = "COMMENT", "Comment"
         REMINDER = "REMINDER", "Reminder"
+        FEEDBACK = "FEEDBACK", "Feedback"
         SYSTEM = "SYSTEM", "System"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications")

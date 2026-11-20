@@ -3,10 +3,9 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { ArrowSquareOut, CaretDoubleLeft, CaretDoubleRight, MagnifyingGlass, SignOut, List, X, type Icon } from "@phosphor-icons/react";
+import { usePathname } from "next/navigation";
+import { ArrowSquareOut, CaretDoubleLeft, CaretDoubleRight, MagnifyingGlass, List, X, type Icon } from "@phosphor-icons/react";
 import Logo from "@/components/Logo";
-import FooterPhoto from "@/components/FooterPhoto";
 import NotificationBell from "@/components/NotificationBell";
 import UserAvatar from "@/components/UserAvatar";
 import { useAuth } from "@/context/AuthContext";
@@ -76,7 +75,7 @@ const WIDE = 264;
 const SLIM = 84;
 
 /**
- * Sidebar + content + footer frame shared by the teacher portal and the admin portal.
+ * Sidebar + content frame shared by the teacher portal and the admin portal.
  * On desktop the sidebar can be collapsed to an icon rail (remembered in this browser);
  * on small screens it is a drawer opened from the top bar.
  */
@@ -87,7 +86,6 @@ export default function PortalShell({
   backgroundImage,
   searchable = false,
   theme = "dark",
-  footer = true,
   children,
 }: {
   label: string;
@@ -98,14 +96,13 @@ export default function PortalShell({
   /** Show a box above the menu that filters its items (handy for long menus). */
   searchable?: boolean;
   theme?: PortalTheme;
-  /** Show the dark footer with the logo and quick links under every page. */
-  footer?: boolean;
   children: React.ReactNode;
 }) {
   const t = THEMES[theme];
   const pathname = usePathname() ?? home;
-  const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
+  // Everyone's photo opens the profile page with their badge; teachers edit their headline under Account.
+  const accountHref = "/profile";
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [menuQuery, setMenuQuery] = useState("");
@@ -249,34 +246,6 @@ export default function PortalShell({
         </Link>
       </nav>
 
-      {user && (
-        <div className={`relative flex-shrink-0 rounded-2xl ${t.card} ${slim ? "m-2 p-2 flex flex-col items-center gap-2" : "m-3 p-4"}`}>
-          <Link
-            href={user.role === "TEACHER" ? "/teach/account" : "/profile"}
-            onClick={close}
-            title={slim ? `${user.name}: your account` : "Your account and profile photo"}
-            className={`relative flex items-center gap-3 rounded-xl no-underline transition-colors ${t.cardLink} ${slim ? "p-1" : "-m-1 p-1"}`}
-          >
-            <UserAvatar name={user.name} src={user.avatar} color="#ffb606" textColor="text-ink-strong" className="w-10 h-10 text-sm" />
-            {!slim && (
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold truncate">{user.name}</span>
-                <span className={`block text-xs truncate ${t.email}`}>{user.email}</span>
-              </span>
-            )}
-          </Link>
-          <button
-            onClick={async () => { await logout(); router.push("/"); }}
-            aria-label={slim ? "Log out" : undefined}
-            title={slim ? "Log out" : undefined}
-            className={`relative flex items-center justify-center gap-2 rounded-xl text-xs font-bold uppercase tracking-widest cursor-pointer ${t.logout} transition-colors ${
-              slim ? "w-10 h-10" : "mt-4 w-full py-2.5"
-            }`}
-          >
-            <SignOut size={14} weight="bold" /> {!slim && "Log out"}
-          </button>
-        </div>
-      )}
     </div>
   );
 
@@ -290,6 +259,11 @@ export default function PortalShell({
         <Link href={home} className="no-underline"><Logo tone={t.logo} size="sm" /></Link>
         <div className="flex items-center gap-1">
           <NotificationBell tone={t.bell} />
+          {user && (
+            <Link href={accountHref} aria-label={`Your account, ${user.name}`} className="p-1 rounded-full no-underline">
+              <UserAvatar name={user.name} src={user.avatar} color={user.avatarColor} className="w-8 h-8 text-xs" />
+            </Link>
+          )}
           <button onClick={() => setOpen(true)} className={`w-10 h-10 flex items-center justify-center bg-transparent border-none cursor-pointer ${t.mobileIcon}`} aria-label="Open menu" aria-expanded={open}>
             <List size={22} weight="bold" />
           </button>
@@ -303,44 +277,27 @@ export default function PortalShell({
       )}
 
       <div className="lg:pl-[var(--portal-sidebar)] transition-[padding] duration-200 flex flex-col min-h-[100dvh]">
-        {/* Desktop: a slim bar with the notification bell, always in reach. */}
-        <div className={`hidden lg:flex sticky top-0 z-30 h-16 items-center justify-end gap-3 px-12 backdrop-blur ${t.topBar}`}>
-          {user && <span className="text-sm text-ink-muted">Signed in as <strong className="text-ink-strong font-semibold">{user.name}</strong></span>}
+        {/* Desktop: a slim bar with the notification bell and the account, always in reach. */}
+        <div className={`hidden lg:flex sticky top-0 z-30 h-16 items-center justify-end gap-2 px-12 backdrop-blur ${t.topBar}`}>
           <NotificationBell />
+          {user && (
+            // Straight to the account page; logging out lives there, behind a confirmation.
+            <Link
+              href={accountHref}
+              aria-label={`Your account, ${user.name}`}
+              className={`flex items-center gap-2 pl-1 pr-3 py-1 rounded-full no-underline transition-colors ${
+                pathname === accountHref ? "bg-white ring-2 ring-ink-strong/10" : "hover:bg-white/80"
+              }`}
+            >
+              <UserAvatar name={user.name} src={user.avatar} color={user.avatarColor} className="w-8 h-8 text-xs" />
+              <span className="text-sm font-medium text-ink-strong">{user.name.split(" ")[0]}</span>
+            </Link>
+          )}
         </div>
         <main className="flex-1">
           <div className="max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-12 py-8 lg:py-10">{children}</div>
         </main>
-        {footer && <PortalFooter label={label} />}
       </div>
     </div>
-  );
-}
-
-/** Compact version of the student site's footer: dark ink, gold glow, logo and quick links. */
-function PortalFooter({ label }: { label: string }) {
-  return (
-    <footer className="relative overflow-hidden bg-ink-strong text-white mt-8">
-      <FooterPhoto />
-      <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,182,6,0.12)_0%,transparent_60%)] pointer-events-none" />
-      <div className="relative max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-12 py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-        <div>
-          <Logo tone="light" />
-          <p className="text-sm text-white/55 mt-3 max-w-[360px]">
-            Lop-rig {label.toLowerCase()} · Learn. Grow. Build your future, made in Bhutan.
-          </p>
-        </div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-          <Link href="/" className="text-white/70 hover:text-gold no-underline transition-colors">Student site</Link>
-          <Link href="/courses" className="text-white/70 hover:text-gold no-underline transition-colors">Courses</Link>
-          <Link href="/about" className="text-white/70 hover:text-gold no-underline transition-colors">About</Link>
-        </nav>
-      </div>
-      <div className="relative border-t border-white/10">
-        <p className="max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-12 py-4 text-xs text-white/40">
-          © {new Date().getFullYear()} Lop-rig. All rights reserved.
-        </p>
-      </div>
-    </footer>
   );
 }

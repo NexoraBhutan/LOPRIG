@@ -21,9 +21,15 @@ def link_for(n: Notification) -> str:
         return f"/certificates/{data['certificate']}"
     if data.get("quiz") and course:
         return f"/learn/{course}?quiz={data['quiz']}"
+    if n.kind == Kind.COMMENT and role == "TEACHER":
+        # Teachers answer from their inbox (they can't open a paid course as a student).
+        return f"/teach/comments?thread={data['comment']}" if data.get("comment") else "/teach/comments"
     if n.kind in (Kind.COMMENT, Kind.REMINDER) and course:
         lesson = data.get("lesson")
-        return f"/learn/{course}?lesson={lesson}" if lesson else f"/learn/{course}"
+        if not lesson:
+            return f"/learn/{course}"
+        thread = f"&comment={data['comment']}" if data.get("comment") else ""
+        return f"/learn/{course}?lesson={lesson}{thread}"
 
     if role == "ADMIN":
         if n.kind == Kind.PAYMENT:

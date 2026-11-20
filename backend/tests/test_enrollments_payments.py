@@ -185,6 +185,7 @@ class PaymentsSwitchedOffTests(APITestCase):
         self.assertEqual(Payment.objects.count(), 0)
 
     def test_catalogue_shows_free_but_keeps_the_real_price(self):
+        self.client.force_authenticate(self.student)
         listed = self.client.get("/api/v1/courses/paid-course/").data
         self.assertEqual((listed["price"], listed["discount_price"]), (0.0, 0.0))
         self.course.refresh_from_db()

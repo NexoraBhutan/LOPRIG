@@ -37,8 +37,8 @@ def progress_map(enrollment) -> dict:
 class LearnCourseView(APIView):
     """The course player: every module and lesson with content and the student's progress.
 
-    Free published courses are open to everyone (visitors get the lessons without progress);
-    paid courses need an active enrollment.
+    Everyone must be signed in. Students on a free published course are enrolled quietly; paid
+    courses need an active enrollment. Staff may open free courses without progress.
     """
 
     permission_classes = [AllowAny]
@@ -49,12 +49,12 @@ class LearnCourseView(APIView):
         course = get_object_or_404(Course.objects.with_stats().select_related("category", "teacher"), slug=slug)
         user = request.user
         is_student = user.is_authenticated and user.is_student and not user.must_change_password
+        if not user.is_authenticated:
+            raise NotAuthenticated()
         if is_student:
             enrollment = services.require_access(user, course)
         elif services.is_open_course(course):
-            enrollment = None  # a visitor (or staff) watching a free course
-        elif not user.is_authenticated:
-            raise NotAuthenticated()
+            enrollment = None  # staff looking at a free course
         else:
             raise PermissionDenied("Only student accounts can open paid courses.")
 
@@ -90,7 +90,7 @@ class LearnCourseView(APIView):
 
 
 class LessonDetailView(APIView):
-    """One lesson with content. Preview lessons are public; others need an active enrollment."""
+    """One lesson with content, for signed-in users only. Preview lessons need no enrollment."""
 
     permission_classes = [AllowAny]
 

@@ -172,6 +172,9 @@ export function formatMoney(value: number): string {
   return `Nu. ${Math.round(value).toLocaleString()}`;
 }
 
+/** Fired after the teacher replies to or deletes a comment, so the portal menu's count catches up. */
+export const COMMENTS_CHANGED = "loprig:comments-changed";
+
 /** "3 days ago", "in 2 hours", "just now". */
 export function timeAgo(iso: string | null): string {
   if (!iso) return "";

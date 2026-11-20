@@ -51,7 +51,7 @@ class NotificationCenterTests(APITestCase):
         _, items = self.bell(self.teacher)
         comment = next(n for n in items if n["kind"] == "COMMENT")
         self.assertIn("How do loops work?", comment["message"])
-        self.assertEqual(comment["link"], f"/learn/python-101?lesson={lesson.id}")
+        self.assertEqual(comment["link"], f"/teach/comments?thread={question['id']}")
 
         self.client.force_authenticate(self.teacher)
         self.client.post(url, {"body": "They repeat code.", "parent": question["id"]}, format="json")

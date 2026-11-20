@@ -29,7 +29,7 @@ export default function Search() {
   const results = useMemo(() => applyFilters(matched, filters, "popular"), [matched, filters]);
 
   return (
-    <main className="overflow-x-hidden w-full max-w-full">
+    <main className="overflow-x-clip w-full max-w-full">
 
       <section className="min-h-[50dvh] flex items-end px-8 lg:px-16 pt-36 pb-16 bg-white aw-gold-wash">
         <div className="max-w-[1280px] mx-auto w-full">
@@ -46,7 +46,8 @@ export default function Search() {
 
       <section className="pb-32 md:pb-48 px-8 lg:px-16 bg-white">
         <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-10">
-          <div className="hidden lg:block">
+          {/* Stays in view while the results scroll; scrolls on its own when taller than the screen. */}
+          <div className="hidden lg:block lg:sticky lg:top-28 lg:self-start lg:max-h-[calc(100dvh-8.5rem)] lg:overflow-y-auto overscroll-contain rounded-xl [scrollbar-width:thin]">
             <FilterSidebar filters={filters} setFilters={setFilters} resultCount={results.length} />
           </div>
 

@@ -104,9 +104,7 @@ export default function About() {
             {VALUES.map((v, i) => (
               <div key={v.title} className="aw-stack-card p-10 bg-white border border-line rounded-2xl hover:border-gold transition-colors duration-300" style={{ top: `${120 + i * 16}px` }}>
                 <div className="flex items-start gap-5">
-                  <div className="w-[52px] h-[52px] rounded-xl bg-gold-soft flex items-center justify-center flex-shrink-0">
-                    <v.icon size={24} weight="duotone" className="text-gold-dark" />
-                  </div>
+                  <v.icon size={30} weight="bold" className="text-gold-dark flex-shrink-0 mt-0.5" />
                   <div>
                     <h3 className="font-display text-xl font-semibold mb-2.5">{v.title}</h3>
                     <p className="text-ink-muted text-[0.95rem] leading-relaxed">{v.body}</p>

@@ -4,18 +4,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { usesSiteChrome } from "@/utils/routes";
+import { useAuth } from "@/context/AuthContext";
 import { FacebookGlyph, InstagramGlyph, LinkedinGlyph, YoutubeGlyph } from "@/components/SocialGlyphs";
 import Logo from "@/components/Logo";
 import FooterPhoto from "@/components/FooterPhoto";
+
+// The public student site (what “View student site” opens): Home, Courses, Categories and About.
+const PUBLIC_PAGES = /^\/(courses|categories(\/[^/]+)?|about)?$/;
 
 const SOCIALS = [FacebookGlyph, InstagramGlyph, LinkedinGlyph, YoutubeGlyph];
 const SOCIAL_LABELS = ["Facebook", "Instagram", "LinkedIn", "YouTube"];
 
 export default function Footer() {
   const pathname = usePathname() ?? "/";
+  const { user } = useAuth();
   if (!usesSiteChrome(pathname)) return null;
-  // My Learning is a workspace, not a landing page: it ends with the student's courses.
-  if (pathname === "/my-learning" || pathname.startsWith("/my-learning/")) return null;
+  // Only the public pages end with the footer; everywhere else (and for signed-in students, who
+  // get their own pages) the page ends with its content.
+  if (!PUBLIC_PAGES.test(pathname) || user?.role === "STUDENT") return null;
   return (
     <footer className="bg-ink-strong text-white relative overflow-hidden aw-grain">
       <FooterPhoto />
@@ -62,7 +68,7 @@ export default function Footer() {
 
           <div className="flex flex-col gap-4">
             <h4 className="text-xs font-bold text-white/40 uppercase tracking-widest">Support</h4>
-            {[["Contact", "/about"], ["FAQ", "/about"], ["Terms", "/about"], ["Privacy Policy", "/about"], ["Help Center", "/about"]].map(([label, to]) => (
+            {[["Contact", "/help#contact"], ["FAQ", "/help"], ["Terms", "/rules"], ["Privacy Policy", "/rules"], ["Help Center", "/help"]].map(([label, to]) => (
               <Link key={label} href={to} className="text-sm text-white/60 hover:text-gold transition-colors no-underline w-fit">{label}</Link>
             ))}
           </div>

@@ -36,8 +36,8 @@ class CourseCoverTests(APITestCase):
         self.assertRegex(res.data["thumbnail_url"], r"^http://testserver/media/course-covers/[0-9a-f]{32}\.png$")
 
         self.client.force_authenticate(None)
-        public = self.client.get(f"/api/v1/courses/{self.course.slug}/")
-        self.assertIn("/media/course-covers/", public.data["thumbnail_url"])
+        public = self.client.get("/api/v1/courses/").data["results"][0]
+        self.assertIn("/media/course-covers/", public["thumbnail_url"])
 
     def test_replacing_deletes_the_old_file_and_delete_clears_it(self):
         self.client.post(self.url, {"image": png()}, format="multipart")
