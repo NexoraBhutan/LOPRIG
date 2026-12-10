@@ -10,6 +10,7 @@ import {
   TreeStructure, ChartLineUp, Browser, Robot, Database, ShieldCheck, Lightbulb, Coins, PenNib,
   MathOperations, Translate, Camera,
 } from "@phosphor-icons/react";
+import CategoryWheel from "@/components/CategoryWheel";
 import CourseCard from "@/components/CourseCard";
 import FilterSidebar, { applyFilters, DEFAULT_FILTERS } from "@/components/FilterSidebar";
 import EmptyState from "@/components/EmptyState";
@@ -73,7 +74,7 @@ export function CategoryIndex() {
           title="Choose a subject"
           subtitle={`${categories.length} subjects to learn from. Pick one to see its courses.`}
         />
-        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-0 pt-10">
+        <div className="box-content max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-16 pt-10">
           <motion.ul
             initial="hidden" animate="visible" variants={stagger}
             className="list-none p-0 m-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
@@ -120,33 +121,9 @@ export function CategoryIndex() {
         </div>
       </section>
 
-      {/* Gapless bento: 5 cols x 2 rows = 10 cells, 10 categories at 1x1 each. Zero voids. */}
-      <section className="pb-32 md:pb-48 px-8 lg:px-16 bg-white">
-        <div className="max-w-[1280px] mx-auto">
-          <motion.div
-            initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }}
-            variants={stagger}
-            className="grid grid-cols-2 md:grid-cols-5 auto-rows-[minmax(170px,220px)] gap-4 grid-flow-dense"
-          >
-            {categories.map((cat) => {
-              const Icon = iconForCategory(cat);
-              return (
-                <motion.div key={cat.id} variants={fadeUp}>
-                  <Link
-                    href={`/categories/${cat.id}`}
-                    className="group flex flex-col justify-between h-full p-6 bg-bg-soft border border-line rounded-xl hover:border-gold hover:-translate-y-1 transition-all duration-300"
-                  >
-                    <Icon size={26} weight="bold" className="text-gold-dark transition-transform duration-500 group-hover:scale-110" />
-                    <div>
-                      <h3 className="text-sm font-bold text-ink-strong">{cat.title}</h3>
-                      <span className="text-xs text-ink-muted">{cat.count} course{cat.count !== 1 ? "s" : ""}</span>
-                    </div>
-                  </Link>
-                </motion.div>
-              );
-            })}
-          </motion.div>
-        </div>
+      {/* A wheel of categories that turns as the page scrolls. */}
+      <section className="pb-24 md:pb-32 bg-white">
+        <CategoryWheel items={categories.map((cat) => ({ id: cat.id, title: cat.title, count: cat.count, Icon: iconForCategory(cat) }))} />
       </section>
     </main>
   );
@@ -228,19 +205,19 @@ export default function Category() {
           title={category.title}
           subtitle={`${category.count} course${category.count !== 1 ? "s" : ""} in this subject.`}
           above={
-            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white/50 mb-6">
-              <Link href="/categories" className="text-white/50 hover:text-gold no-underline transition-colors">Categories</Link>
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ink-muted mb-6">
+              <Link href="/categories" className="text-ink-muted hover:text-[#1d4f91] no-underline transition-colors">Categories</Link>
               <span aria-hidden="true">/</span>
-              <span className="text-white/80">{category.title}</span>
+              <span className="text-ink-strong">{category.title}</span>
             </nav>
           }
           aside={
-            <span className="hidden md:flex text-white/85 flex-shrink-0">
-              <Icon size={64} weight="regular" />
+            <span className="hidden md:flex items-center justify-center w-24 h-24 rounded-3xl bg-white border border-[#e3e8f0] shadow-[0_12px_32px_rgba(16,33,58,0.08)] text-[#1d4f91] flex-shrink-0">
+              <Icon size={48} weight="regular" />
             </span>
           }
         />
-        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-0 pt-10">{listing}</div>
+        <div className="box-content max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-16 pt-10">{listing}</div>
       </main>
     );
   }

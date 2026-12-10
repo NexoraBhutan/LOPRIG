@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { MagnifyingGlass, List, X, Fire, Diamond } from "@phosphor-icons/react";
+import { MagnifyingGlass, List, X, Fire } from "@phosphor-icons/react";
 import { usesSiteChrome } from "@/utils/routes";
 import { useAuth } from "@/context/AuthContext";
 import { useEnrollment } from "@/context/EnrollmentContext";
@@ -47,7 +47,7 @@ function useIsActive() {
 
 export default function Navbar() {
   const { user } = useAuth();
-  const { streak, xp } = useEnrollment();
+  const { streak } = useEnrollment();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -111,13 +111,16 @@ export default function Navbar() {
   if (!usesSiteChrome(pathname)) return null;
 
   return (
-    <header className="fixed top-4 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none">
-      <div className={`pointer-events-auto w-full max-w-[1280px] flex items-center justify-between h-[64px] pl-5 pr-3 rounded-full transition-all duration-500 ${scrolled ? "aw-glass-pill shadow-elevated" : "bg-white/70 backdrop-blur-xl border border-white/60 shadow-soft"}`}>
+    <header className="fixed top-4 left-0 right-0 z-50 flex justify-center px-3 sm:px-4 pointer-events-none">
+      {/* data-site-nav: the Profile badge's lanyard hangs from this bar's bottom edge. */}
+      <div data-site-nav className={`pointer-events-auto w-full max-w-[1280px] flex items-center justify-between h-[64px] pl-4 pr-2 sm:pl-5 sm:pr-3 rounded-full transition-all duration-500 ${scrolled ? "aw-glass-pill shadow-elevated" : "bg-white/50 backdrop-blur-md border border-white/50 shadow-soft"}`}>
+        {/* A smaller logo on narrow phones, so search, bell, profile and the menu button all still fit. */}
         <Link href={homeHref} className="flex-shrink-0" onClick={closeMenu}>
-          <Logo tone="gold" />
+          <span className="min-[400px]:hidden"><Logo size="sm" tone="gold" /></span>
+          <span className="hidden min-[400px]:inline"><Logo tone="gold" /></span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-1 bg-bg-soft/70 rounded-full p-1" aria-label="Primary">
+        <nav className="hidden lg:flex items-center gap-1 bg-white/45 rounded-full p-1" aria-label="Primary">
           {NAV_LINKS.map((link) => (
             <Link key={link.to} href={link.to} className={navClass(link.to, link.to === homeHref)}>
               {link.label}
@@ -139,19 +142,16 @@ export default function Navbar() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <button className="w-10 h-10 rounded-full flex items-center justify-center text-ink-muted hover:bg-bg-soft hover:text-ink-strong transition-colors bg-transparent border-none cursor-pointer" aria-label="Search courses" aria-expanded={searchOpen} onClick={() => { setSearchOpen((s) => !s); setMenuOpen(false); }}>
+        <div className="flex items-center gap-0.5 sm:gap-2">
+          <button className="w-10 h-10 rounded-full flex items-center justify-center text-ink-strong hover:bg-white/60 transition-colors bg-transparent border-none cursor-pointer" aria-label="Search courses" aria-expanded={searchOpen} onClick={() => { setSearchOpen((s) => !s); setMenuOpen(false); }}>
             <MagnifyingGlass size={16} weight="bold" />
           </button>
 
           {user ? (
             <>
-              {isStudent && <div className="hidden sm:flex items-center gap-2" aria-label="Learning streak and XP">
+              {isStudent && <div className="hidden sm:flex items-center gap-2" aria-label="Learning streak">
                 <span className="inline-flex items-center gap-1.5 bg-gold-soft text-gold-dark text-xs font-bold px-3 py-1.5 rounded-full" title={`${streak}-day streak`}>
                   <Fire size={14} weight="fill" /> {streak}
-                </span>
-                <span className="inline-flex items-center gap-1.5 bg-ink-strong text-white text-xs font-bold px-3 py-1.5 rounded-full" title={`${xp} XP earned`}>
-                  <Diamond size={13} weight="fill" /> {xp}
                 </span>
               </div>}
               <NotificationBell />
@@ -160,7 +160,7 @@ export default function Navbar() {
                 href="/profile"
                 onClick={closeMenu}
                 aria-label={`Your profile, ${user.name}`}
-                className={`flex items-center gap-2 px-2 py-1 rounded-full no-underline transition-colors ${isActive("/profile") ? "bg-white ring-2 ring-[#10213a]/15" : "hover:bg-bg-soft"}`}
+                className={`flex items-center gap-2 px-1 sm:px-2 py-1 rounded-full no-underline transition-colors ${isActive("/profile") ? "bg-white ring-2 ring-[#10213a]/15" : "hover:bg-bg-soft"}`}
               >
                 <UserAvatar name={user.name} src={user.avatar} color={user.avatarColor} className="w-8 h-8 text-xs" />
                 <span className="hidden sm:block text-sm font-medium text-ink-strong pr-1">{user.name.split(" ")[0]}</span>
@@ -173,7 +173,7 @@ export default function Navbar() {
             </div>
           )}
 
-          <button className="lg:hidden w-10 h-10 rounded-full flex items-center justify-center text-ink-muted hover:bg-bg-soft hover:text-ink-strong transition-colors bg-transparent border-none cursor-pointer" aria-label="Toggle menu" onClick={() => { setMenuOpen((m) => !m); setSearchOpen(false); }}>
+          <button className="lg:hidden w-10 h-10 rounded-full flex items-center justify-center text-ink-strong hover:bg-white/60 transition-colors bg-transparent border-none cursor-pointer" aria-label="Toggle menu" onClick={() => { setMenuOpen((m) => !m); setSearchOpen(false); }}>
             {menuOpen ? <X size={18} weight="bold" /> : <List size={18} weight="bold" />}
           </button>
         </div>

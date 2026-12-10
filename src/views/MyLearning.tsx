@@ -115,7 +115,7 @@ export default function MyLearning() {
         eyebrow="My learning"
         title="Your enrolled courses"
         subtitle={<>Only the courses you&apos;ve enrolled in live here. Looking for something new?{" "}
-          <Link href="/courses" className="text-gold font-semibold no-underline hover:underline">Browse courses</Link>.</>}
+          <Link href="/courses" className="text-[#1d4f91] font-semibold no-underline hover:underline">Browse courses</Link>.</>}
         aside={<StreakChips streak={streak} xp={xp} />}
       >
         <motion.ul initial="hidden" animate="visible" variants={stagger} className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-10 list-none p-0">
@@ -125,7 +125,7 @@ export default function MyLearning() {
         </motion.ul>
       </LearnerHero>
 
-      <div className="relative max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-0 -mt-12 flex flex-col gap-6">
+      <div className="relative box-content max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-16 -mt-12 flex flex-col gap-6">
         {/* Continue where they left off, lifted over the band */}
         {continueItem && (
           <motion.div

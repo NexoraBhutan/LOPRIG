@@ -1,7 +1,7 @@
 from django.test import override_settings
 from rest_framework.test import APITestCase
 
-from apps.courses.models import Course
+from apps.courses.models import Course, Lesson
 
 from .factories import make_category, make_course, make_user
 
@@ -69,3 +69,23 @@ class CatalogueTests(APITestCase):
         res = self.client.get("/api/v1/categories/")
         counts = {c["id"]: c["count"] for c in res.data}
         self.assertEqual(counts, {"programming": 2, "design": 1})
+
+    def test_video_count_tracks_video_links_and_uploads_across_all_courses(self):
+        Lesson.objects.update(video_url="", video_id="")
+        draft_lesson = Lesson.objects.filter(module__course=self.draft).first()
+        draft_lesson.video_id = "uploaded-video"
+        draft_lesson.save(update_fields=["video_id"])
+
+        self.assertEqual(self.client.get("/api/v1/video-count/").data, {"count": 1})
+
+        draft_lesson.video_url = "https://videos.example.com/lesson"
+        draft_lesson.save(update_fields=["video_url"])
+        second_lesson = Lesson.objects.filter(module__course=self.paid).first()
+        second_lesson.video_url = "https://videos.example.com/another-lesson"
+        second_lesson.save(update_fields=["video_url"])
+        self.assertEqual(self.client.get("/api/v1/video-count/").data, {"count": 2})
+
+        draft_lesson.video_id = ""
+        draft_lesson.video_url = ""
+        draft_lesson.save(update_fields=["video_id", "video_url"])
+        self.assertEqual(self.client.get("/api/v1/video-count/").data, {"count": 1})

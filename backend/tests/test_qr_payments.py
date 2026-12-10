@@ -222,6 +222,17 @@ class QrPaymentEmailTests(APITestCase):
         self.assertIn("Thank you so much for your payment", email.body)
         self.assertIn("https://loprig.bt/learn/paid-course", email.body)
 
+    def test_unlock_email_is_signed_by_the_admin_who_approved_it(self):
+        reference = self.submit()
+        self.review(reference, "approve")
+        email = self.outbox[-1]
+        html = email.alternatives[0][0]
+        for part in (self.admin.name, "Administrator, Lop-rig", self.admin.email):
+            self.assertIn(part, email.body)
+            self.assertIn(part, html)
+        self.assertIn(f"mailto:{self.admin.email}", html)
+        self.assertNotIn("The Lop-rig team", email.body)
+
     def test_student_is_told_why_when_rejected(self):
         reference = self.submit()
         self.review(reference, "reject", {"reason": "No such transfer found."})
@@ -230,6 +241,8 @@ class QrPaymentEmailTests(APITestCase):
         self.assertIn("couldn't verify", email.subject)
         self.assertIn("No such transfer found.", email.body)
         self.assertIn("https://loprig.bt/checkout/paid-course", email.body)
+        self.assertIn(self.admin.name, email.body)
+        self.assertIn(self.admin.email, email.body)
 
     def test_without_an_owner_email_every_admin_is_alerted(self):
         PaymentSettings.objects.update(alert_email="")

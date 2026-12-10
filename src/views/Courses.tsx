@@ -117,7 +117,7 @@ export default function Courses() {
           eyebrow="Course catalogue"
           title="Find your next course"
           subtitle={`${courses.length} courses across programming, business, design, languages and more. Open one to see its lessons and enroll.`}
-          aside={<div className="flex items-center gap-3 flex-shrink-0">{controls(true)}</div>}
+          aside={<div className="flex items-center gap-3 flex-shrink-0">{controls(false)}</div>}
         />
       ) : (
         /* LISTING HERO — Editorial Split with massive negative space */

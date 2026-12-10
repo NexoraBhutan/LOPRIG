@@ -23,12 +23,13 @@
   --color-line: #ececec;
   --color-line-strong: #dcdcdc;
 
-  /* "Cabinet Grotesk" is a Fontshare family, not on Google Fonts, so it is
-     kept first in the stack for machines that have it installed locally and
-     the self-hosted next/font variables are used as the fallback. */
-  --font-display: "Cabinet Grotesk", var(--font-space-grotesk), var(--font-outfit), sans-serif;
-  --font-body: var(--font-outfit), sans-serif;
-  --font-accent: "Cabinet Grotesk", var(--font-space-grotesk), sans-serif;
+  /* Poppins everywhere (self-hosted by next/font in layout.tsx); the serif is kept for quotations. */
+  --font-display: var(--font-poppins), sans-serif;
+  --font-body: var(--font-poppins), sans-serif;
+  --font-accent: var(--font-poppins), sans-serif;
+  /* Poppins is wide and round: Tailwind's default tight tracking squeezes it, so it is relaxed here. */
+  --tracking-tighter: -0.025em;
+  --tracking-tight: -0.012em;
   --font-quote: var(--font-cormorant), Georgia, serif;
 
   --radius-sm: 4px;
@@ -68,9 +69,14 @@
   --transition-slow: 0.3s ease;
 }
 
-* { box-sizing: border-box; }
+/* In the base layer, so utilities like "box-content" can still override it. */
+@layer base {
+  * { box-sizing: border-box; }
+}
 
-html { scroll-behavior: smooth; }
+/* "clip" (not "hidden") stops sideways scrolling on phones, e.g. while a card slides in, without
+   making a scroll box, so sticky elements keep working. Browsers without it use body's "hidden". */
+html { scroll-behavior: smooth; overflow-x: clip; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -84,6 +90,7 @@ body {
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 @layer base {

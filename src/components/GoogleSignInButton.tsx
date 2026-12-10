@@ -64,6 +64,7 @@ export default function GoogleSignInButton({
   onError,
   text = "continue_with",
   placement = "above",
+  tone = "light",
 }: {
   /** Where to go after signing in (e.g. the page that sent them to log in). */
   from?: string | null;
@@ -71,6 +72,8 @@ export default function GoogleSignInButton({
   text?: "continue_with" | "signup_with" | "signin_with";
   /** Whether the button sits above the email form or below it; the "or" divider goes between. */
   placement?: "above" | "below";
+  /** "dark" for a dark background, such as the frosted login and sign-up panel. */
+  tone?: "light" | "dark";
 }) {
   const config = useSiteConfig();
   const clientId = config?.google_client_id;
@@ -128,11 +131,12 @@ export default function GoogleSignInButton({
   if (!clientId || failed) return null;
 
   const below = placement === "below";
+  const dark = tone === "dark";
   const divider = (
-    <div className="flex items-center gap-3 text-xs text-ink-muted" aria-hidden="true">
-      <span className="flex-1 h-px bg-line" />
+    <div className={`flex items-center gap-4 ${dark ? "text-sm text-white/85" : "text-xs text-ink-muted"}`} aria-hidden="true">
+      <span className={`flex-1 h-px ${dark ? "bg-white/40" : "bg-line"}`} />
       {below ? "or" : "or use your email"}
-      <span className="flex-1 h-px bg-line" />
+      <span className={`flex-1 h-px ${dark ? "bg-white/40" : "bg-line"}`} />
     </div>
   );
 
@@ -140,17 +144,33 @@ export default function GoogleSignInButton({
     <div className={`flex flex-col gap-5 ${below ? "mt-5" : "mb-5"}`}>
       {below && divider}
       {localhostUrl ? (
-        <div role="note" className="flex items-start gap-3 rounded-2xl border-2 border-line bg-white px-4 py-3 text-sm text-ink">
+        <div role="note" className={`flex items-start gap-3 rounded-2xl border-2 px-4 py-3 text-sm ${dark ? "border-white/20 bg-white/10 text-white/85" : "border-line bg-white text-ink"}`}>
           <GoogleMark />
           <p>
-            <strong className="block text-ink-strong">Google sign-in isn&apos;t available at this address</strong>
+            <strong className={`block ${dark ? "text-white" : "text-ink-strong"}`}>Google sign-in isn&apos;t available at this address</strong>
             On this computer, open{" "}
-            <a href={localhostUrl} className="font-bold text-gold-dark hover:text-gold">{new URL(localhostUrl).host}</a>{" "}
+            <a href={localhostUrl} className={`font-bold ${dark ? "text-gold-light hover:text-gold" : "text-gold-dark hover:text-gold"}`}>{new URL(localhostUrl).host}</a>{" "}
             instead. On other devices, use your email {below ? "above" : "below"}.
           </p>
         </div>
       ) : (
-        <div ref={slot} className="flex justify-center min-h-[44px]" />
+        // Google personalises its own button ("Continue as <name>, <email>") for anyone signed in to
+        // Google. Show a plain label instead, with Google's real button invisible on top to take the click.
+        <div className="group relative w-full h-[52px]">
+          <div
+            aria-hidden="true"
+            className={`flex h-full items-center justify-center gap-3 rounded-full text-[0.95rem] shadow-soft transition-colors group-focus-within:ring-2 group-focus-within:ring-gold ${
+              dark
+                ? "bg-white border border-white text-ink-strong font-semibold group-hover:bg-white/85"
+                : "bg-white border border-[#dadce0] text-[#3c4043] font-semibold group-hover:bg-[#f7f8f8]"
+            }`}
+          >
+            <GoogleMark />
+            {text === "signup_with" ? "Sign up with Google" : "Log in with Google"}
+          </div>
+          {/* Google's button is at most 400px wide, so it is scaled up to cover the whole label. */}
+          <div ref={slot} className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-full opacity-[0.01] [&>*]:scale-[1.4]" />
+        </div>
       )}
       {!below && divider}
     </div>

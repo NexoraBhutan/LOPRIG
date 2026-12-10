@@ -111,6 +111,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch (err) {
         // e.g. "site_admin_account": the account exists but signs in on Django Admin instead.
         const code = err instanceof ApiError ? (err.data as { code?: string } | null)?.code : undefined;
+        // Sign-in is rate limited; the server's own wording ("Request was throttled...") is technical.
+        if (err instanceof ApiError && err.status === 429) {
+          return { ok: false, error: "Too many sign-in attempts. Please wait a minute and try again.", code };
+        }
         return { ok: false, error: errorMessage(err, fallbackError), code };
       }
     },

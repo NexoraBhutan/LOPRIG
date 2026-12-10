@@ -69,7 +69,7 @@ export default function Dashboard() {
         </motion.ul>
       </LearnerHero>
 
-      <div className="relative max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-0 -mt-12 flex flex-col gap-8">
+      <div className="relative box-content max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-16 -mt-12 flex flex-col gap-8">
         {/* Next step */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}

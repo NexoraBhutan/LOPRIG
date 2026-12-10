@@ -41,6 +41,10 @@ class RegisterSerializer(serializers.Serializer):
 class LoginSerializer(TokenObtainPairSerializer):
     """Email + password -> access/refresh tokens, plus the user so the client needs no second call."""
 
+    # Same plain message for a wrong password, an unknown email or a deactivated account, so the
+    # reply never reveals which emails have accounts.
+    default_error_messages = {"no_active_account": "Invalid email or password."}
+
     def validate(self, attrs):
         attrs[self.username_field] = attrs[self.username_field].strip().lower()
         data = super().validate(attrs)

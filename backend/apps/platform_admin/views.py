@@ -168,7 +168,7 @@ class ApproveCourseView(APIView):
 
     @extend_schema(request=None, responses=AdminCourseDetailSerializer)
     def post(self, request, slug):
-        course_services.approve(get_object_or_404(Course, slug=slug))
+        course_services.approve(get_object_or_404(Course, slug=slug), reviewer=request.user)
         return Response(AdminCourseDetailSerializer(course_detail(slug)).data)
 
 
@@ -179,7 +179,7 @@ class RejectCourseView(APIView):
     def post(self, request, slug):
         serializer = RejectSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        course_services.reject(get_object_or_404(Course, slug=slug), serializer.validated_data["note"])
+        course_services.reject(get_object_or_404(Course, slug=slug), serializer.validated_data["note"], reviewer=request.user)
         return Response(AdminCourseDetailSerializer(course_detail(slug)).data)
 
 

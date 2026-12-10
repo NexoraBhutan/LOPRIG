@@ -72,7 +72,14 @@ class LoginLogoutTests(APITestCase):
         self.assertEqual(res.data["user"]["id"], self.user.id)
 
     def test_wrong_password(self):
-        self.assertEqual(self.login(password="nope-nope-nope").status_code, 401)
+        res = self.login(password="nope-nope-nope")
+        self.assertEqual(res.status_code, 401)
+        self.assertEqual(res.data["detail"], "Invalid email or password.")
+
+    def test_unknown_email_gets_the_same_message(self):
+        res = self.login(email="nobody@example.com")
+        self.assertEqual(res.status_code, 401)
+        self.assertEqual(res.data["detail"], "Invalid email or password.")
 
     def test_access_token_unlocks_profile(self):
         self.assertEqual(self.client.get("/api/v1/users/me/").status_code, 401)

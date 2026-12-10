@@ -50,7 +50,8 @@ def submit_for_review(course: Course) -> Course:
 
 
 @transaction.atomic
-def approve(course: Course) -> Course:
+def approve(course: Course, reviewer=None) -> Course:
+    """`reviewer`: the admin who approved it; the teacher's email is signed by them."""
     course.publish()
     course.save()
     notify(
@@ -66,12 +67,14 @@ def approve(course: Course) -> Course:
             "Why not share the link with your friends and community? We can't wait to see your first students join.",
         ],
         email_button=("View your course", f"{settings.FRONTEND_URL.rstrip('/')}/courses/{course.slug}"),
+        sender=reviewer,
     )
     return course
 
 
 @transaction.atomic
-def reject(course: Course, note: str = "") -> Course:
+def reject(course: Course, note: str = "", reviewer=None) -> Course:
+    """`reviewer`: the admin who asked for changes; the teacher's email is signed by them."""
     course.status = Course.Status.REJECTED
     course.review_note = note or course.review_note or "Please review the course and resubmit."
     course.save(update_fields=["status", "review_note", "updated_at"])
@@ -86,5 +89,6 @@ def reject(course: Course, note: str = "") -> Course:
             "there, and we're here to help if you have any questions: just reply to this email.",
         ],
         email_button=("Edit your course", f"{settings.FRONTEND_URL.rstrip('/')}/teach/courses/{course.slug}"),
+        sender=reviewer,
     )
     return course

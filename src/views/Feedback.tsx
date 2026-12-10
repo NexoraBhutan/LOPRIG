@@ -140,11 +140,11 @@ export default function Feedback() {
         subtitle="Rate a course, a single lesson or your teacher. Teachers read every note, and their replies show up here."
         aside={mine && mine.length > 0 ? (
           <div className="flex gap-3 flex-shrink-0">
-            <span className="inline-flex items-center gap-2 bg-white/10 text-white text-xs font-bold px-4 py-2 rounded-full border border-white/15">
+            <span className="inline-flex items-center gap-2 bg-white text-ink-strong text-xs font-bold px-4 py-2 rounded-full border border-[#e3e8f0]">
               <ChatCircleText size={15} weight="bold" /> {mine.length} sent
             </span>
             {replies > 0 && (
-              <span className="inline-flex items-center gap-2 bg-gold/15 text-gold text-xs font-bold px-4 py-2 rounded-full border border-gold/30">
+              <span className="inline-flex items-center gap-2 bg-gold-soft text-gold-dark text-xs font-bold px-4 py-2 rounded-full border border-gold/30">
                 <ArrowBendDownRight size={15} weight="bold" /> {replies} {replies === 1 ? "reply" : "replies"}
               </span>
             )}
@@ -152,7 +152,7 @@ export default function Feedback() {
         ) : undefined}
       />
 
-      <div className="max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-0 pt-10 grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-6 items-start">
+      <div className="box-content max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-16 pt-10 grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-6 items-start">
         {/* Give feedback */}
         <section ref={formRef} className="bg-white rounded-2xl border border-[#e3e8f0] overflow-hidden scroll-mt-28 lg:sticky lg:top-28">
           <header className="px-6 pt-5 pb-4 border-b border-[#eef1f6]">

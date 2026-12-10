@@ -57,8 +57,8 @@ def password_reset_code(user, code: str, minutes: int) -> None:
             "For your security, it can only be used once.")
         + notice("<strong>Didn't ask for this?</strong> You can safely ignore this email. Your password "
                  "will stay the same and your account remains secure.")
-        + p(f"Please keep this code to yourself. {escape(SECURITY_NOTE)}", "font-size:13px;color:#6b6b6b")
-        + SIGN_OFF_HTML,
+        + p(f"Please keep this code to yourself. {escape(SECURITY_NOTE)}", "font-size:13px;color:#6b6b6b"),
+        sign_off=SIGN_OFF_HTML,
         footer_note=f"You're receiving this because a password reset was requested for {user.email}.",
     )
     send(subject, [user.email], text, html, fail_silently=False)
@@ -93,9 +93,9 @@ def password_changed(user) -> None:
         + p("If you made this change, there's nothing else you need to do. Thank you for keeping your "
             "account secure! 🔒")
         + notice(f"<strong>Wasn't you?</strong> Please <a href='{escape(help_url)}' style='color:#1a1a1a'>"
-                 "reset your password</a> straight away and reply to this email so we can help.", "warn")
-        + SIGN_OFF_HTML,
+                 "reset your password</a> straight away and reply to this email so we can help.", "warn"),
         button=("Log in to Lop-rig", login),
+        sign_off=SIGN_OFF_HTML,
     )
     send(subject, [user.email], text, html)
 
@@ -150,8 +150,8 @@ def login_details(user, password: str, *, reset: bool) -> None:
                  "this newest password works.")
         + p(f"For your security, please don't share your password with anyone. {escape(SECURITY_NOTE)}",
             "font-size:13px;color:#6b6b6b")
-        + p("If you have any questions, simply reply to this email and we'll be happy to help.")
-        + SIGN_OFF_HTML,
+        + p("If you have any questions, simply reply to this email and we'll be happy to help."),
         button=("Log in to Lop-rig", login),
+        sign_off=SIGN_OFF_HTML,
     )
     send(subject, [user.email], text, html, fail_silently=False)

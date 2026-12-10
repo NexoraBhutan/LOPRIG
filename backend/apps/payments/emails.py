@@ -18,6 +18,7 @@ from django.utils import timezone
 from apps.notifications.emails import details_table as _details_table
 from apps.notifications.emails import layout as _layout
 from apps.notifications.emails import send
+from apps.notifications.emails import signature
 from apps.notifications.emails import site as _site
 from apps.users.models import User
 
@@ -111,6 +112,8 @@ def payment_approved(payment: Payment) -> None:
     ref_label = "Transaction ref." if payment.provider == Payment.RMA else "Journal no."
     rows = [("Course", course.title), ("Amount", _money(payment.amount)), (ref_label, payment.journal_number)]
     subject = f"Payment confirmed: welcome to {course.title}! 🎉"
+    # Signed by the admin who checked the payment and unlocked the course.
+    sign_text, sign_html = signature(payment.reviewed_by, closing="Keep learning, keep growing! With gratitude,")
     text = (
         f"Dear {first},\n\n"
         f"Thank you so much for your payment and for supporting learning on Lop-rig. We have verified "
@@ -121,7 +124,7 @@ def payment_approved(payment: Payment) -> None:
         f"up faster than you think. {teacher} and the whole Lop-rig family are cheering for you, and "
         f"when you finish every lesson you'll earn your certificate.\n\n"
         "If you need any help along the way, just reply to this email.\n\n"
-        "Keep learning, keep growing!\n\nWith gratitude,\nThe Lop-rig team"
+        f"{sign_text}"
     )
     html = _layout(
         f"Your payment is verified. {course.title} is unlocked.",
@@ -134,8 +137,9 @@ def payment_approved(payment: Payment) -> None:
         f"each day adds up faster than you think. <strong>{escape(teacher)}</strong> and the whole Lop-rig family are "
         f"cheering for you, and when you finish every lesson you'll earn your certificate. 🏆</p>"
         f"<p style='margin:0 0 4px'>If you need any help along the way, just reply to this email.</p>"
-        f"<p style='margin:18px 0 0'>Keep learning, keep growing!<br>With gratitude,<br><strong>The Lop-rig team</strong></p>",
+        "",
         button=("Continue learning", start),
+        sign_off=sign_html,
     )
     reply = PaymentSettings.load().alert_email
     _send(subject, [student.email], text, html, reply_to=[reply] if reply else None)
@@ -148,6 +152,7 @@ def payment_rejected(payment: Payment) -> None:
     first = student.name.split(" ")[0] or student.name
     retry = _site(f"/checkout/{course.slug}")
     subject = f"We couldn't verify your payment for {course.title}"
+    sign_text, sign_html = signature(payment.reviewed_by, closing="Kind regards,")
     text = (
         f"Dear {first},\n\n"
         f"Thank you for your interest in \"{course.title}\". Unfortunately we couldn't verify your payment "
@@ -155,7 +160,7 @@ def payment_rejected(payment: Payment) -> None:
         f"Reason: {payment.failure_reason}\n\n"
         f"Please check the details and submit them again here: {retry}\n"
         "If money has already left your account, don't worry: reply to this email with your receipt and "
-        "we'll sort it out together.\n\nKind regards,\nThe Lop-rig team"
+        f"we'll sort it out together.\n\n{sign_text}"
     )
     html = _layout(
         "We couldn't verify your payment yet.",
@@ -167,8 +172,9 @@ def payment_rejected(payment: Payment) -> None:
         f"<strong>Reason:</strong> {escape(payment.failure_reason)}</p>"
         f"<p style='margin:0 0 14px'>Please check the details and submit them again. If money has already left your "
         f"account, don't worry: reply to this email with your receipt and we'll sort it out together.</p>"
-        f"<p style='margin:18px 0 0'>Kind regards,<br><strong>The Lop-rig team</strong></p>",
+        "",
         button=("Submit again", retry),
+        sign_off=sign_html,
     )
     reply = PaymentSettings.load().alert_email
     _send(subject, [student.email], text, html, reply_to=[reply] if reply else None)
@@ -247,6 +253,7 @@ def bank_payment_received(payment: Payment) -> None:
     test_text, test_html = _test_note(payment)
     courses = _site("/my-learning")
     subject = f"Payment received: congratulations on enrolling in {course.title}! 🎉"
+    sign_text, sign_html = signature(closing="With warm wishes,")  # no admin has seen it yet
     text = (
         test_text
         + f"Dear {first},\n\n"
@@ -259,7 +266,7 @@ def bank_payment_received(payment: Payment) -> None:
         "Choosing to learn is one of the best gifts you can give yourself. We're truly glad to have you, "
         f"and {teacher} is looking forward to helping you grow.\n\n"
         "If you have any questions about your payment, simply reply to this email.\n\n"
-        "With warm wishes,\nThe Lop-rig team"
+        f"{sign_text}"
     )
     html = _layout(
         f"We received your payment for {course.title}. Your receipt is attached.",
@@ -275,8 +282,9 @@ def bank_payment_received(payment: Payment) -> None:
         f"<p style='margin:0 0 14px'>Choosing to learn is one of the best gifts you can give yourself. We're truly glad "
         f"to have you, and <strong>{escape(teacher)}</strong> is looking forward to helping you grow. 🌱</p>"
         f"<p style='margin:0 0 4px'>If you have any questions about your payment, simply reply to this email.</p>"
-        f"<p style='margin:18px 0 0'>With warm wishes,<br><strong>The Lop-rig team</strong></p>",
+        "",
         button=("Go to My Learning", courses),
+        sign_off=sign_html,
     )
     reply = PaymentSettings.load().alert_email
     attachments = []

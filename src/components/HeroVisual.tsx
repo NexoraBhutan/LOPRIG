@@ -9,7 +9,7 @@ export default function HeroVisual() {
         <Trophy size={16} weight="duotone" /> Certificate on completion
       </div>
       <div className="absolute bottom-12 -left-4 inline-flex items-center gap-2 bg-blue-50 text-blue-600 text-xs font-bold px-3 py-2 rounded-xl shadow-soft">
-        <PlayCircle size={16} weight="duotone" /> 1,200+ video lessons
+        <PlayCircle size={16} weight="duotone" /> Video lessons
       </div>
       <div className="absolute bottom-0 right-4 inline-flex items-center gap-2 bg-gold-soft text-gold-dark text-xs font-bold px-3 py-2 rounded-xl shadow-soft">
         <Fire size={16} weight="duotone" /> Learn at your pace

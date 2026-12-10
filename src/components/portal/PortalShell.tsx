@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowSquareOut, CaretDoubleLeft, CaretDoubleRight, MagnifyingGlass, List, X, type Icon } from "@phosphor-icons/react";
+import { ArrowSquareOut, CaretDoubleLeft, CaretDoubleRight, CaretDown, MagnifyingGlass, List, X, type Icon } from "@phosphor-icons/react";
 import Logo from "@/components/Logo";
 import NotificationBell from "@/components/NotificationBell";
 import UserAvatar from "@/components/UserAvatar";
@@ -21,6 +21,14 @@ export interface PortalNavItem {
   external?: boolean;
   /** Heading this item sits under (e.g. "Catalogue"); a new heading starts when it changes. */
   section?: string;
+  /** Folds this item, with the items next to it in the same group, under one row that opens and closes. */
+  group?: PortalNavGroup;
+}
+
+export interface PortalNavGroup {
+  id: string;
+  label: string;
+  icon: Icon;
 }
 
 const COLLAPSED_KEY = "loprig_portal_sidebar_collapsed";
@@ -106,6 +114,8 @@ export default function PortalShell({
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [menuQuery, setMenuQuery] = useState("");
+  // Groups the admin opened or closed by hand; otherwise a group is open while one of its pages is.
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const close = () => setOpen(false);
 
   useEffect(() => {
@@ -135,6 +145,10 @@ export default function PortalShell({
 
   const isActive = (item: PortalNavItem) =>
     item.match ? item.match(pathname) : pathname === item.href || (item.href !== home && pathname.startsWith(`${item.href}/`));
+
+  const groupHasActive = (id: string) => nav.some((i) => i.group?.id === id && isActive(i));
+  const isGroupOpen = (id: string) => openGroups[id] ?? groupHasActive(id);
+  const toggleGroup = (id: string) => setOpenGroups((g) => ({ ...g, [id]: !isGroupOpen(id) }));
 
   /** `slim`: icon rail (labels become tooltips). `drawer`: the mobile menu, with a close button. */
   const sidebar = (slim: boolean, drawer: boolean) => (
@@ -194,11 +208,18 @@ export default function PortalShell({
           const q = slim ? "" : menuQuery.trim().toLowerCase();
           const items = q ? nav.filter((i) => i.label.toLowerCase().includes(q)) : nav;
           if (!items.length) return <p className={`px-4 py-3 text-sm ${t.empty}`}>Nothing in the menu matches.</p>;
+          // Groups fold only in the full menu; the icon rail and search results list their items flat.
+          const folding = !slim && !q;
           return items.map((item, index) => {
             const active = isActive(item);
             const Icon = item.icon;
             const badgeTone = active ? "bg-ink-strong text-gold" : "bg-gold text-ink-strong";
             const newSection = item.section && item.section !== items[index - 1]?.section;
+            const group = folding ? item.group : undefined;
+            const firstInGroup = group && items[index - 1]?.group?.id !== group.id;
+            const groupOpen = group ? isGroupOpen(group.id) : true;
+            if (group && !firstInGroup && !groupOpen) return null;
+            const GroupIcon = group?.icon;
             return (
               <div key={item.href}>
                 {newSection && (slim ? (
@@ -208,6 +229,21 @@ export default function PortalShell({
                     {item.section}
                   </p>
                 ))}
+                {group && firstInGroup && GroupIcon && (
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(group.id)}
+                    aria-expanded={groupOpen}
+                    className={`w-full flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium bg-transparent border-none cursor-pointer text-left transition-colors ${
+                      !groupOpen && groupHasActive(group.id) ? "text-gold" : t.item
+                    }`}
+                  >
+                    <GroupIcon size={18} weight={groupHasActive(group.id) ? "fill" : "regular"} />
+                    <span className="flex-1">{group.label}</span>
+                    <CaretDown size={14} weight="bold" className={`transition-transform duration-200 ${groupOpen ? "rotate-180" : ""}`} />
+                  </button>
+                )}
+                {groupOpen && (
                 <Link
                   href={item.href}
                   onClick={close}
@@ -216,7 +252,7 @@ export default function PortalShell({
                   aria-label={slim ? (item.badge ? `${item.label} (${item.badge})` : item.label) : undefined}
                   title={slim ? item.label : undefined}
                   className={`relative flex items-center gap-3 rounded-xl text-sm font-medium no-underline transition-colors ${
-                    slim ? "justify-center h-11" : "px-4 py-2.5"
+                    slim ? "justify-center h-11" : group ? "pl-9 pr-4 py-2" : "px-4 py-2.5"
                   } ${active ? "bg-gold text-ink-strong shadow-[0_6px_16px_rgba(255,182,6,0.35)]" : t.item}`}
                 >
                   <Icon size={slim ? 20 : 18} weight={active ? "fill" : "regular"} />
@@ -231,6 +267,7 @@ export default function PortalShell({
                     </span>
                   ) : null}
                 </Link>
+                )}
               </div>
             );
           });

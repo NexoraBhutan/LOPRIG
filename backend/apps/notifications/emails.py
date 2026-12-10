@@ -5,6 +5,7 @@ the same in Gmail, Outlook and phone mail apps). Write warmly: greet by first na
 happened and what to do next, and sign off from the team.
 """
 import logging
+from email.utils import parseaddr
 from functools import cache
 from html import escape
 from pathlib import Path
@@ -24,8 +25,79 @@ MUTED = "#6b6b6b"
 # email as an inline "cid:" image, which some mail apps (Gmail on phones) also list as an attachment.
 ASSETS = Path(__file__).resolve().parent / "assets"
 HEADER_CID = "loprig-header"
-SIGN_OFF_TEXT = "Warm regards,\nThe Lop-rig team"
-SIGN_OFF_HTML = "<p style='margin:24px 0 0'>Warm regards,<br><strong>The Lop-rig team</strong></p>"
+
+
+ROLE_TITLES = {"ADMIN": "Administrator", "TEACHER": "Teacher", "STUDENT": "Student"}
+
+
+def team_email() -> str:
+    """The address Lop-rig sends from, shown on the team's signature."""
+    return parseaddr(settings.DEFAULT_FROM_EMAIL)[1]
+
+
+def _photo_url(person) -> str:
+    """A photo mail apps can load: a Google picture, or an upload once the site is public. Else ""."""
+    url = getattr(person, "avatar_url", "") or ""
+    if url.startswith("https://"):
+        return url
+    base = settings.EMAIL_ASSET_URL.rstrip("/")
+    if url and base:
+        return f"{base}/{url.lstrip('/')}"
+    return ""
+
+
+def _initials(name: str) -> str:
+    parts = [w for w in name.split() if w]
+    return "".join(w[0] for w in parts[:2]).upper() or "LR"
+
+
+def signature(person=None, closing: str = "Warm regards,") -> tuple[str, str]:
+    """The sign-off card at the end of every email, as (text, html).
+
+    With `person` (e.g. the admin who unlocked a course) it is signed by them: photo or initials,
+    name, role and email. Without one it is signed by the Lop-rig team.
+    """
+    if person is not None:
+        name = person.name or "Lop-rig"
+        title = f"{ROLE_TITLES.get(person.role, 'Team member')}, Lop-rig"
+        email = person.email
+        photo = _photo_url(person)
+        color = getattr(person, "avatar_color", "") or "#1c384c"
+    else:
+        name, title, email, photo, color = "The Lop-rig team", "Lop-rig · Learning platform", team_email(), "", "#1c384c"
+
+    text = f"{closing}\n{name}\n{title}\n{email}\nLop-rig · Learn. Grow. Build your future."
+    avatar = (
+        f'<img src="{escape(photo)}" width="64" height="64" alt="{escape(name)}" '
+        f'style="display:block;width:64px;height:64px;border-radius:50%;border:3px solid {GOLD};object-fit:cover">'
+        if photo else
+        f'<table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="64" height="64" align="center" '
+        f'style="width:64px;height:64px;border-radius:50%;background:{escape(color)};border:3px solid {GOLD};'
+        f'color:#ffffff;font-size:22px;font-weight:700;font-family:Segoe UI,Helvetica,Arial,sans-serif">'
+        f'{escape(_initials(name))}</td></tr></table>'
+    )
+    html = (
+        f"<p style='margin:24px 0 14px'>{escape(closing)}</p>"
+        f'<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-top:1px solid #eee;'
+        f'padding-top:18px"><tr>'
+        f'<td width="76" valign="top" style="padding:0 14px 0 0">{avatar}</td>'
+        f'<td valign="top" style="font-size:13px;line-height:1.5;color:{MUTED}">'
+        f'<div style="font-size:17px;font-weight:700;color:{INK}">{escape(name)}</div>'
+        f"<div>{escape(title)}</div>"
+        f'<div><a href="mailto:{escape(email)}" style="color:#1d4f91;text-decoration:none">{escape(email)}</a></div>'
+        f"</td></tr>"
+        # The brand strip, like a letterhead's foot.
+        f'<tr><td colspan="2" style="padding:14px 0 0">'
+        f'<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%"><tr>'
+        f'<td align="center" style="background:{GOLD};background-image:linear-gradient(90deg,#ffcc00,#ff6b00);'
+        f'border-radius:999px;padding:7px 14px;color:{INK};font-size:12px;font-weight:700">'
+        f"Learn. Grow. Build your future · Lop-rig</td></tr></table></td></tr></table>"
+    )
+    return text, html
+
+
+# The team's sign-off, for emails no one person sends (password resets, reminders, ...).
+SIGN_OFF_TEXT, SIGN_OFF_HTML = signature()
 
 
 def site(path: str) -> str:
@@ -41,8 +113,10 @@ def p(html: str, style: str = "") -> str:
     return f"<p style='margin:0 0 14px;{style}'>{html}</p>"
 
 
-def layout(preheader: str, body_html: str, button: tuple[str, str] | None = None, footer_note: str = "") -> str:
-    """A simple, email-client-safe card in Lop-rig's colours."""
+def layout(preheader: str, body_html: str, button: tuple[str, str] | None = None, footer_note: str = "",
+           sign_off: str = "") -> str:
+    """A simple, email-client-safe card in Lop-rig's colours. `sign_off` (see signature()) goes last,
+    after the button, as a signature does."""
     cta = ""
     if button:
         label, url = button
@@ -62,7 +136,7 @@ def layout(preheader: str, body_html: str, button: tuple[str, str] | None = None
 <tr><td style="padding:0;line-height:0;font-size:0;background:#ffffff">\
 <img src="{escape(_header_src())}" width="560" alt="Lop-rig" style="display:block;width:100%;max-width:560px;height:auto;border:0;outline:none;\
 font-size:22px;line-height:28px;font-weight:700;color:#1b3a52"></td></tr>
-<tr><td style="padding:32px;font-size:15px;line-height:1.65">{body_html}{cta}</td></tr>
+<tr><td style="padding:32px;font-size:15px;line-height:1.65">{body_html}{cta}{sign_off}</td></tr>
 <tr><td style="padding:18px 32px 28px;font-size:12px;line-height:1.6;color:{MUTED};border-top:1px solid #eee">
 {note}Lop-rig · Learn. Grow. Build your future, made in Bhutan.</td></tr>
 </table></td></tr></table></body></html>"""

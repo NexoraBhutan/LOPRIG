@@ -126,7 +126,7 @@ export function BarChart({ data, format = (v) => String(v), summary }: {
 export function TableShell({ head, children, empty }: { head: string[]; children: ReactNode; empty?: string }) {
   return (
     <div className="bg-white border-2 border-line rounded-2xl overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full text-sm min-w-[720px]">
           <thead className="bg-bg-soft">
             <tr className="text-left text-[0.7rem] font-bold uppercase tracking-wider text-ink-muted">

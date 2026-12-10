@@ -9,7 +9,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Let the dev server be opened via this PC's network address (e.g. from a phone on the same Wi-Fi)
   // or a VS Code dev tunnel. Development only; has no effect on production builds.
-  allowedDevOrigins: ["10.9.93.166", "10.*.*.*", "192.168.*.*", "172.*.*.*", "*.devtunnels.ms"],
+  allowedDevOrigins: ["10.9.93.166", "10.*.*.*", "192.168.*.*", "172.*.*.*", "*.devtunnels.ms", "*.trycloudflare.com"],
+  // No "N" / "1 Issue" badge: people open this dev server through the public tunnel too. Build and
+  // runtime errors still show; console errors are in the browser console.
+  devIndicators: false,
   // Django's addresses end in "/"; Next.js would otherwise redirect them to the slash-less form.
   skipTrailingSlashRedirect: true,
   async rewrites() {

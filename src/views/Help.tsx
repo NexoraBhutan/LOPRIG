@@ -65,14 +65,14 @@ export default function Help() {
       >
         <nav aria-label="Help topics" className="flex flex-wrap gap-2 mt-8">
           {TOPICS.map(({ id, title, icon: Icon }) => (
-            <a key={id} href={`#${id}`} className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.07] border border-white/10 text-sm font-semibold text-white no-underline hover:border-gold hover:text-gold transition-colors">
+            <a key={id} href={`#${id}`} className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#e3e8f0] text-sm font-semibold text-ink-strong no-underline shadow-[0_4px_14px_rgba(16,33,58,0.05)] hover:border-[#1d4f91] hover:text-[#1d4f91] transition-colors">
               <Icon size={15} weight="bold" /> {title}
             </a>
           ))}
         </nav>
       </LearnerHero>
 
-      <div id="faq" className="max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-0 pt-10 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8 items-start">
+      <div id="faq" className="box-content max-w-[1180px] mx-auto px-5 sm:px-8 lg:px-16 pt-10 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8 items-start">
         <div className="flex flex-col gap-6">
           {TOPICS.map(({ id, title, icon: Icon, faqs }) => (
             <section key={id} id={id} className="scroll-mt-28 bg-white rounded-2xl border border-[#e3e8f0] overflow-hidden">

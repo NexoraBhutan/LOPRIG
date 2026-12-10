@@ -57,6 +57,19 @@ class CourseListView(generics.ListAPIView):
         )
 
 
+class VideoCountView(APIView):
+    """Public total of lessons with an uploaded video or a video link."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(responses=inline_serializer("VideoCount", {
+        "count": serializers.IntegerField(),
+    }))
+    def get(self, request):
+        count = Lesson.objects.filter(Q(video_id__gt="") | Q(video_url__gt="")).count()
+        return Response({"count": count})
+
+
 class CourseDetailView(generics.RetrieveAPIView):
     """A course's page: outline, teacher and curriculum. Only for signed-in users, so lessons stay private."""
 

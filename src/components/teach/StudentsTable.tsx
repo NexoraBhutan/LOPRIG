@@ -43,7 +43,7 @@ export default function StudentsTable({ courseId }: { courseId: string }) {
         </p>
       </div>
       <div className="bg-white border-2 border-line rounded-2xl overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full text-sm min-w-[640px]">
             <thead className="bg-bg-soft">
               <tr className="text-left text-[0.7rem] font-bold uppercase tracking-wider text-ink-muted">

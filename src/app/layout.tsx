@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Cormorant_Garamond, Outfit, Space_Grotesk } from "next/font/google";
+import { Cormorant_Garamond, Poppins } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import { CatalogProvider } from "@/context/CatalogContext";
 import { EnrollmentProvider } from "@/context/EnrollmentContext";
@@ -10,17 +10,11 @@ import Footer from "@/components/Footer";
 import { PasswordSetupGuard, ScrollToTop } from "@/components/RouteUtils";
 import "./globals.css";
 
-const outfit = Outfit({
+// The site's one typeface, for headings and body text alike.
+const poppins = Poppins({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-outfit",
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-space-grotesk",
+  variable: "--font-poppins",
   display: "swap",
 });
 
@@ -52,7 +46,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // globally, and without this Next 16 would let it animate every navigation.
     // suppressHydrationWarning: some browsers (e.g. Chrome on iPhone) add their own attributes to
     // <html> before React starts; this only ignores attribute differences on this one tag.
-    <html lang="en" className={`${outfit.variable} ${spaceGrotesk.variable} ${cormorant.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en" className={`${poppins.variable} ${cormorant.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
         <CatalogProvider>
           <AuthProvider>

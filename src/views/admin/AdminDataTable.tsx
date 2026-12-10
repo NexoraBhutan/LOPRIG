@@ -112,12 +112,13 @@ export default function AdminDataTable({ table: tableSlug, embedded = false, fix
           {table.searchable && <SearchBox value={query} onChange={setQuery} placeholder={`Search ${table.label.toLowerCase()}…`} />}
           <div className="flex flex-wrap gap-2">
             {shownFilters.map((f) => (
-              <label key={f.name} className="relative">
+              <label key={f.name} className="relative w-full sm:w-auto min-w-0">
                 <span className="sr-only">{f.label}</span>
+                {/* Options can be long ("User: Nima Yangdon (…@gmail.com)"): cap the width and cut the text. */}
                 <select
                   value={filters[f.name] ?? ""}
                   onChange={(e) => { setFilters((cur) => ({ ...cur, [f.name]: e.target.value })); setPage(1); }}
-                  className={`appearance-none pl-4 pr-9 py-2.5 rounded-full border-2 text-sm cursor-pointer bg-white transition-colors ${
+                  className={`w-full sm:w-auto sm:max-w-[16rem] truncate appearance-none pl-4 pr-9 py-2.5 rounded-full border-2 text-sm cursor-pointer bg-white transition-colors ${
                     filters[f.name] ? "border-gold text-ink-strong font-semibold" : "border-line text-ink"
                   }`}
                 >
@@ -148,7 +149,7 @@ export default function AdminDataTable({ table: tableSlug, embedded = false, fix
       )}
 
       <div className="bg-white border-2 border-line rounded-2xl overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full text-sm min-w-[720px]">
             <thead className="bg-bg-soft">
               <tr className="text-left text-[0.7rem] font-bold uppercase tracking-wider text-ink-muted">

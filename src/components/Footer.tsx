@@ -9,8 +9,8 @@ import { FacebookGlyph, InstagramGlyph, LinkedinGlyph, YoutubeGlyph } from "@/co
 import Logo from "@/components/Logo";
 import FooterPhoto from "@/components/FooterPhoto";
 
-// The public student site (what “View student site” opens): Home, Courses, Categories and About.
-const PUBLIC_PAGES = /^\/(courses|categories(\/[^/]+)?|about)?$/;
+// The public student site (what “View student site” opens): Home, Courses, Categories, About and Our team.
+const PUBLIC_PAGES = /^\/(courses|categories(\/[^/]+)?|about|team)?$/;
 
 const SOCIALS = [FacebookGlyph, InstagramGlyph, LinkedinGlyph, YoutubeGlyph];
 const SOCIAL_LABELS = ["Facebook", "Instagram", "LinkedIn", "YouTube"];
@@ -24,19 +24,22 @@ export default function Footer() {
   if (!PUBLIC_PAGES.test(pathname) || user?.role === "STUDENT") return null;
   return (
     <footer className="bg-ink-strong text-white relative overflow-hidden aw-grain">
-      <FooterPhoto />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,182,6,0.12)_0%,transparent_55%)] pointer-events-none" />
       <div className="max-w-[1280px] mx-auto px-8 lg:px-16 pt-24 pb-10 relative">
-        <Link href="/courses" className="block group">
-          <span className="block font-display font-bold tracking-tighter leading-none text-[clamp(3rem,9vw,8rem)] text-white group-hover:text-gold transition-colors duration-500">
-            Start learning today
-          </span>
-          <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-gold">
-            Browse all courses <ArrowUpRight size={16} weight="bold" className="transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1" />
-          </span>
-        </Link>
+        {/* The bottom of this box is the divider line, which the sheep peeks over. */}
+        <div className="relative pb-16">
+          <FooterPhoto />
+          <Link href="/courses" className="relative block group w-fit">
+            <span className="block font-display font-bold tracking-tighter leading-none text-[clamp(3rem,9vw,8rem)] text-white group-hover:text-gold transition-colors duration-500 max-w-[11ch] [text-shadow:0_2px_20px_rgba(0,0,0,0.5)]">
+              Start learning today
+            </span>
+            <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-gold">
+              Browse all courses <ArrowUpRight size={16} weight="bold" className="transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1" />
+            </span>
+          </Link>
+        </div>
 
-        <div className="mt-16 pt-12 border-t border-white/10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr] gap-12">
+        <div className="relative pt-12 border-t border-white/10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr] gap-12">
           <div className="flex flex-col gap-5">
             <Logo tone="light" />
             <p className="text-white/50 text-sm leading-relaxed max-w-[320px]">
@@ -54,8 +57,8 @@ export default function Footer() {
 
           <div className="flex flex-col gap-4">
             <h4 className="text-xs font-bold text-white/40 uppercase tracking-widest">Platform</h4>
-            {["Home", "Courses", "Categories", "About"].map((label) => (
-              <Link key={label} href={`/${label === "Home" ? "" : label.toLowerCase()}`} className="text-sm text-white/60 hover:text-gold transition-colors no-underline w-fit">{label}</Link>
+            {[["Home", "/"], ["Courses", "/courses"], ["Categories", "/categories"], ["About", "/about"], ["Our team", "/team"]].map(([label, to]) => (
+              <Link key={label} href={to} className="text-sm text-white/60 hover:text-gold transition-colors no-underline w-fit">{label}</Link>
             ))}
           </div>
 

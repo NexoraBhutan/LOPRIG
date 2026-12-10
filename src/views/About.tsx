@@ -71,11 +71,11 @@ export default function About() {
           >
             <div className="absolute inset-x-8 top-0 bottom-16 rounded-3xl overflow-hidden group">
               <img
-                src={photo("bhutanvalley")}
-                alt="Valley town in Bhutan at golden hour"
-                className="aw-scale-img w-full h-full object-cover grayscale-[15%] contrast-110 transition-transform duration-700 ease-out group-hover:scale-105"
+                src="/his-majesty-about.png"
+                alt="His Majesty The Druk Gyalpo, Jigme Khesar Namgyel Wangchuck"
+                className="aw-scale-img w-full h-full object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink-strong/30 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink-strong/15 to-transparent" />
             </div>
             <div className="absolute -bottom-2 right-0 bg-gold-soft border border-gold/40 rounded-2xl px-6 py-5 shadow-elevated flex items-center gap-4">
               <Mascot pose="idle" size={72} />

@@ -95,18 +95,23 @@ export default function AdminDashboard() {
       </motion.section>
 
       {/* KPI rings */}
-      <motion.div variants={stagger} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-7 gap-3 sm:gap-4">
+      <motion.div variants={stagger} className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-7 gap-3 sm:gap-4">
         {kpis.map(({ label, value, ring, color, delta, note, icon: Icon, accent }) => (
-          <motion.div key={label} variants={fadeUp} className={`border-2 rounded-2xl p-4 min-w-0 transition-colors hover:border-gold ${accent ? "border-gold bg-gold-soft" : "border-line bg-white"}`}>
-            <p className="flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-wider text-ink-muted mb-3 truncate">
-              <Icon size={14} weight="duotone" className="text-gold-dark" /> {label}
+          <motion.div key={label} variants={fadeUp} className={`flex flex-col border-2 rounded-2xl p-4 min-w-0 transition-colors hover:border-gold ${accent ? "border-gold bg-gold-soft" : "border-line bg-white"}`}>
+            <p className="flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-wider text-ink-muted truncate">
+              <Icon size={14} weight="duotone" className="text-gold-dark flex-shrink-0" /> {label}
             </p>
-            <div className="flex items-center gap-3">
+            {/* The number gets its own line so it never breaks; the ring and what it means sit below. */}
+            <strong className="block mt-2 font-display text-2xl font-semibold tracking-tight text-ink-strong leading-tight whitespace-nowrap overflow-hidden text-ellipsis" title={value}>
+              {value}
+            </strong>
+            <div className="flex items-center gap-2.5 mt-3">
               <Ring value={ring} color={color} label={`${label}: ${ring}% ${note}`} />
-              <strong className="block min-w-0 font-display text-lg sm:text-xl font-semibold tracking-tight text-ink-strong [overflow-wrap:anywhere] leading-tight">{value}</strong>
+              <span className="min-w-0 leading-snug">
+                <span className="block text-xs font-medium text-ink">{delta}</span>
+                <span className="block text-[0.7rem] text-ink-muted">{ring}% {note}</span>
+              </span>
             </div>
-            <span className="block text-xs text-ink mt-3 truncate">{delta}</span>
-            <span className="block text-[0.7rem] text-ink-muted truncate">Ring: {note}</span>
           </motion.div>
         ))}
       </motion.div>
@@ -115,41 +120,56 @@ export default function AdminDashboard() {
       <motion.div variants={fadeUp} className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5">
         <Card title="Top courses" description="Students enrolled, and the share who finish">
           {data.top_courses.length ? (
-            <ul className="flex flex-col gap-3.5">
-              {data.top_courses.slice(0, 6).map((c) => (
-                <li key={c.id}>
-                  <Link href={`/admin/courses/${c.id}`} className="group grid grid-cols-[minmax(0,7.5rem)_1fr_auto] items-center gap-3 no-underline">
-                    <span className="text-xs font-semibold text-ink-strong truncate group-hover:text-gold-dark">{c.title}</span>
-                    <span className="h-5 rounded-md bg-bg-soft overflow-hidden">
-                      <span
-                        className="flex items-center justify-end h-full pr-1.5 rounded-md bg-gradient-to-r from-gold-dark to-gold text-[0.6rem] font-bold text-ink-strong"
-                        style={{ width: `${Math.max(14, (100 * c.enrolled) / (topCourse.enrolled || 1))}%` }}
-                      >
-                        {c.completion_rate}%
+            <>
+              <ul className="flex flex-col gap-3.5">
+                {data.top_courses.slice(0, 6).map((c) => (
+                  <li key={c.id}>
+                    <Link
+                      href={`/admin/courses/${c.id}`}
+                      className="group grid grid-cols-[minmax(0,7.5rem)_1fr_auto] items-center gap-3 no-underline"
+                      title={`${c.title}: ${plural(c.enrolled, "student")} enrolled, ${c.completion_rate}% finished`}
+                    >
+                      <span className="text-xs font-semibold text-ink-strong truncate group-hover:text-gold-dark">{c.title}</span>
+                      {/* Bar length: students enrolled (against the top course); solid part: the share who finished. */}
+                      <span className="h-3 rounded-full bg-bg-soft overflow-hidden">
+                        <span
+                          className="block h-full rounded-full bg-gold/30 overflow-hidden"
+                          style={{ width: `${Math.max(8, (100 * c.enrolled) / (topCourse.enrolled || 1))}%` }}
+                        >
+                          <span className="block h-full rounded-full bg-gradient-to-r from-gold-dark to-gold" style={{ width: `${c.completion_rate}%` }} />
+                        </span>
                       </span>
-                    </span>
-                    <span className="text-xs font-bold tabular-nums text-ink-strong">{c.enrolled}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                      <span className="text-right leading-tight whitespace-nowrap">
+                        <strong className="block text-xs tabular-nums text-ink-strong">{c.enrolled}</strong>
+                        <span className="block text-[0.65rem] tabular-nums text-ink-muted">{c.completion_rate}% done</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="flex items-center gap-4 mt-5 text-[0.7rem] text-ink-muted">
+                <span className="inline-flex items-center gap-1.5"><span className="w-3 h-2 rounded-full bg-gold/30" aria-hidden="true" /> Enrolled</span>
+                <span className="inline-flex items-center gap-1.5"><span className="w-3 h-2 rounded-full bg-gold" aria-hidden="true" /> Finished</span>
+              </p>
+            </>
           ) : <Empty>No published courses yet.</Empty>}
         </Card>
 
         <Card title="Course status" description={`${plural(totalCourses, "course")} in total`}>
-          <div className="flex flex-col sm:flex-row items-center gap-6">
+          {/* Side by side only when the card is wide: below 2xl the sidebar leaves it too narrow. */}
+          <div className="flex flex-col sm:flex-row lg:flex-col 2xl:flex-row items-center gap-6">
             <Donut
               parts={STATUS_ORDER.map((s) => ({ value: t.courses[s], color: STATUS_COLOR[s] }))}
               center={`${pct(t.courses.PUBLISHED, totalCourses)}%`}
               caption="Live"
               label={STATUS_ORDER.map((s) => `${STATUS_META[s].label}: ${t.courses[s]}`).join(", ")}
             />
-            <ul className="flex-1 w-full flex flex-col gap-2.5">
+            <ul className="flex-1 min-w-0 w-full flex flex-col gap-2.5">
               {STATUS_ORDER.map((s) => (
                 <li key={s}>
                   <Link href={`/admin/courses?status=${s}`} className="flex items-center gap-2.5 text-sm no-underline text-ink hover:text-gold-dark">
-                    <span className="w-2.5 h-2.5 rounded-full" style={{ background: STATUS_COLOR[s] }} aria-hidden="true" />
-                    {STATUS_META[s].label}
+                    <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: STATUS_COLOR[s] }} aria-hidden="true" />
+                    <span className="whitespace-nowrap">{STATUS_META[s].label}</span>
                     <strong className="ml-auto tabular-nums text-ink-strong">{t.courses[s]}</strong>
                     <span className="w-10 text-right text-xs text-ink-muted tabular-nums">{pct(t.courses[s], totalCourses)}%</span>
                   </Link>
@@ -334,7 +354,7 @@ function WeeklyBars({ series }: { series: AdminSummary["series"] }) {
 
 function CourseTable({ courses, enrollments, completion }: { courses: AdminSummary["top_courses"]; enrollments: number; completion: number }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full text-sm min-w-[400px]">
         <thead>
           <tr className="text-left text-[0.65rem] font-bold uppercase tracking-wider text-ink-muted">

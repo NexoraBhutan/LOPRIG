@@ -10,7 +10,7 @@ import EmptyState from "@/components/EmptyState";
 import PageLoader from "@/components/PageLoader";
 import { ApiError, api } from "@/lib/api";
 
-interface CertificateData {
+export interface CertificateData {
   valid: boolean;
   code: string;
   student_name: string;
@@ -89,10 +89,11 @@ function Signature({ name, label }: { name: string; label: string }) {
   );
 }
 
-function Sheet({ c, className = "" }: { c: CertificateData; className?: string }) {
+/** `host` is fixed for pages rendered on the server (e.g. the sample on Home), so it matches after hydration. */
+export function Sheet({ c, className = "", host: fixedHost }: { c: CertificateData; className?: string; host?: string }) {
   const issued = new Date(c.issued_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   const first = c.student_name.split(" ")[0] || c.student_name;
-  const host = typeof window === "undefined" ? "loprig" : window.location.host;
+  const host = fixedHost ?? (typeof window === "undefined" ? "loprig" : window.location.host);
   const facts = [
     c.lessons_count ? `${c.lessons_count} ${c.lessons_count === 1 ? "lesson" : "lessons"}` : "",
     c.duration,
