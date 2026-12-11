@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, Target, Users, BookOpen } from "@phosphor-icons/react";
+import {
+  ArrowRight, Target, Users, BookOpen, PlayCircle, ChalkboardTeacher, Hammer, SealCheck,
+  DeviceMobile, CreditCard, ChartLineUp, ChatCircleText,
+} from "@phosphor-icons/react";
 import { gsap, useGSAP } from "@/utils/gsap";
-import Mascot from "@/components/Mascot";
 
 import { photo } from "@/lib/photos";
 const VALUES = [
@@ -13,7 +15,71 @@ const VALUES = [
   { icon: BookOpen, title: "How we teach", body: "Bite-sized video lessons, hands-on projects, and instructors who understand the Bhutanese context." },
 ] as const;
 
-const STORY = "Lop-rig started with a simple idea: education in Bhutan should not be limited by geography. Whether you are a student in Thimphu, a teacher in Trashigang, or an entrepreneur in Punakha, the same quality of learning reaches your screen.";
+const SERVICES = [
+  { icon: PlayCircle, title: "Video lessons", body: "Short, clear lessons you can pause, replay and download for offline study." },
+  { icon: ChalkboardTeacher, title: "Bhutanese instructors", body: "Taught by people who know our schools, workplaces and examples." },
+  { icon: Hammer, title: "Real projects", body: "Every course ends with something you build and can show." },
+  { icon: SealCheck, title: "Verified certificates", body: "Proof of completion that anyone can check online." },
+  { icon: DeviceMobile, title: "Learn anywhere", body: "Phone, laptop or tablet: your progress follows you." },
+  { icon: CreditCard, title: "Local payments", body: "Pay for courses with the mobile banking you already use." },
+  { icon: ChartLineUp, title: "Progress tracking", body: "See exactly how far you have come, lesson by lesson." },
+  { icon: ChatCircleText, title: "Teacher feedback", body: "Ask questions on lessons and hear back from your teacher." },
+] as const;
+
+const STEPS = [
+  { title: "Choose", body: "Pick a subject and a course that fits your goal." },
+  { title: "Learn", body: "Work through short lessons at your own pace." },
+  { title: "Build", body: "Put it into practice with a real project." },
+  { title: "Get certified", body: "Finish and earn a certificate you can share." },
+] as const;
+
+const reveal = {
+  initial: { opacity: 0, y: 30 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-80px" },
+  transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] as const },
+};
+/** A light band opening each chapter: a huge numeral cut off by the band's bottom edge, and the chapter's name in gold. */
+function ChapterBand({ n, title, sub, flip = false }: { n: string; title: string; sub: string; flip?: boolean }) {
+  return (
+    <div className="relative bg-bg-soft border-y border-line">
+      <div className={`max-w-[1280px] mx-auto px-6 sm:px-8 lg:px-16 py-6 sm:py-8 flex items-center gap-6 sm:gap-10 ${flip ? "flex-row-reverse" : ""}`}>
+        {/* The whole numeral, rising into view from behind its own edge as the band scrolls in. */}
+        <span className="block overflow-hidden flex-shrink-0" aria-hidden="true">
+          <motion.span
+            initial={{ y: "100%" }}
+            whileInView={{ y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+            className="block font-quote font-bold text-ink-strong leading-[0.9] tracking-tight select-none text-[clamp(5rem,15vw,13rem)]"
+          >
+            {n}
+          </motion.span>
+        </span>
+        <div className={`min-w-0 ${flip ? "text-right" : ""}`}>
+          <motion.p {...reveal} transition={{ ...reveal.transition, delay: 0.35 }} className="font-display font-semibold text-gold-dark text-base sm:text-xl">
+            {title} —
+          </motion.p>
+          <motion.p {...reveal} transition={{ ...reveal.transition, delay: 0.5 }} className="mt-1 text-[0.7rem] sm:text-xs uppercase tracking-[0.2em] text-ink-muted">
+            {sub}
+          </motion.p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** A headline with a gold frame offset behind it, as in an editorial layout. */
+function FramedTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="relative inline-block font-display font-bold text-ink-strong leading-[1.05] tracking-tight text-[clamp(2.2rem,4.6vw,3.8rem)]">
+      <span aria-hidden="true" className="absolute -left-4 sm:-left-6 -top-4 sm:-top-6 w-[62%] h-[calc(100%+2rem)] sm:h-[calc(100%+3rem)] border-2 border-gold" />
+      <span className="relative">{children}</span>
+    </h2>
+  );
+}
+
+
 
 export default function About() {
   useGSAP(() => {
@@ -69,7 +135,7 @@ export default function About() {
             transition={{ duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
             className="relative h-[420px] lg:h-[560px]"
           >
-            <div className="absolute inset-x-8 top-0 bottom-16 rounded-3xl overflow-hidden group">
+            <div className="absolute inset-x-8 inset-y-0 rounded-3xl overflow-hidden group">
               <img
                 src="/his-majesty-about.png"
                 alt="His Majesty The Druk Gyalpo, Jigme Khesar Namgyel Wangchuck"
@@ -77,57 +143,112 @@ export default function About() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-ink-strong/15 to-transparent" />
             </div>
-            <div className="absolute -bottom-2 right-0 bg-gold-soft border border-gold/40 rounded-2xl px-6 py-5 shadow-elevated flex items-center gap-4">
-              <Mascot pose="idle" size={72} />
-              <div>
-                <strong className="block font-display text-ink-strong">Takin approved</strong>
-                <span className="text-xs text-ink-muted">Bhutan&apos;s own learning mascot</span>
-              </div>
-            </div>
           </motion.div>
         </div>
       </section>
 
-      {/* INTEREST — Stacking value cards */}
-      <section className="py-32 md:py-48 px-8 lg:px-16 bg-bg-soft">
-        <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-20">
-          <div className="lg:sticky lg:top-32 self-start">
-            <h2 className="font-display text-3xl md:text-5xl tracking-tighter font-semibold text-ink-strong leading-[1.05] max-w-[480px]">
-              What drives
-              <span className="aw-inline-pill mx-3" style={{ backgroundImage: `url(${photo("drive")})` }} aria-hidden="true" />
-              us
-            </h2>
-            <p className="text-ink-muted text-lg mt-5 max-w-[400px] leading-relaxed">Three commitments behind every course we publish.</p>
+      {/* Four numbered chapters, each opened by a light band with a huge numeral. */}
+      <div className="bg-white text-ink">
+        {/* 01 — Our story */}
+        <ChapterBand n="01" title="Our story" sub="Who we are, and why we started" />
+        <section className="relative overflow-hidden px-6 sm:px-8 lg:px-16 py-20 md:py-28">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photo("story")} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover grayscale opacity-[0.12]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/70" />
+          <div className="relative max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-12 lg:gap-20 items-start">
+            <motion.div {...reveal} className="pt-4 sm:pt-6 pl-4 sm:pl-6">
+              <FramedTitle>Why<br />Lop&#8209;rig?</FramedTitle>
+              <p className="mt-10 text-ink leading-relaxed max-w-[420px]">
+                We believe learning should not depend on where you live. Lop-rig brings practical, affordable
+                courses to every screen in Bhutan.
+              </p>
+            </motion.div>
+            {/* The story, one paragraph after another. */}
+            <div className="space-y-5 text-ink-muted leading-relaxed lg:pt-6">
+              <motion.p {...reveal} transition={{ ...reveal.transition, delay: 0.2 }}>
+                Lop-rig started with a simple idea: education in Bhutan should not be limited by geography. Whether you
+                are a student in Thimphu, a teacher in Trashigang, or an entrepreneur in Punakha, the same quality of
+                learning reaches your screen.
+              </motion.p>
+              <motion.p {...reveal} transition={{ ...reveal.transition, delay: 0.4 }}>
+                Our courses are made with Bhutanese instructors and built around real work: short video lessons,
+                hands-on projects and a certificate at the end that anyone can verify.
+              </motion.p>
+              <motion.p {...reveal} transition={{ ...reveal.transition, delay: 0.6 }}>
+                We are growing one subject at a time, from programming and data to design, business and languages,
+                guided by what learners across the Kingdom ask for next.
+              </motion.p>
+            </div>
           </div>
+        </section>
 
-          <div className="flex flex-col gap-8">
+        {/* 02 — What we offer */}
+        <ChapterBand n="02" title="What we offer" sub="Everything you need to learn" flip />
+        <section className="relative overflow-hidden px-6 sm:px-8 lg:px-16 py-20 md:py-28">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photo("services")} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover grayscale opacity-[0.12]" />
+          <div className="absolute inset-0 bg-white/80" />
+          <div className="relative max-w-[1280px] mx-auto">
+            <motion.h2 {...reveal} className="text-center font-display font-bold text-ink-strong tracking-tight text-[clamp(2rem,4.2vw,3.4rem)]">
+              Our services
+            </motion.h2>
+            <ul className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12 list-none p-0">
+              {SERVICES.map((s, i) => (
+                <motion.li key={s.title} {...reveal} transition={{ ...reveal.transition, delay: 0.1 + i * 0.1 }}>
+                  <s.icon size={28} weight="duotone" className="text-gold-dark" />
+                  <h3 className="mt-4 font-display font-semibold text-ink-strong text-lg leading-snug">{s.title}</h3>
+                  <p className="mt-2 text-sm text-ink-muted leading-relaxed">{s.body}</p>
+                </motion.li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* 03 — How it works */}
+        <ChapterBand n="03" title="How it works" sub="From first lesson to certificate" />
+        <section className="relative overflow-hidden px-6 sm:px-8 lg:px-16 py-20 md:py-28">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photo("method")} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover grayscale opacity-[0.12]" />
+          <div className="absolute inset-0 bg-gradient-to-l from-white via-white/90 to-white/70" />
+          <div className="relative max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-14 lg:gap-20 items-center">
+            <motion.div {...reveal} className="pt-4 sm:pt-6 pl-4 sm:pl-6">
+              <FramedTitle>How do we<br />do it?</FramedTitle>
+              <p className="mt-10 text-ink leading-relaxed max-w-[420px]">
+                Four simple steps, the same for every course, so you always know what comes next.
+              </p>
+            </motion.div>
+            <ol className="grid grid-cols-1 sm:grid-cols-2 gap-5 list-none p-0">
+              {STEPS.map((s, i) => (
+                <motion.li
+                  key={s.title}
+                  {...reveal}
+                  transition={{ ...reveal.transition, delay: 0.15 + i * 0.15 }}
+                  className="relative p-6 rounded-2xl bg-white border border-line shadow-soft hover:border-gold transition-colors"
+                >
+                  <span className="font-quote font-bold text-gold-dark text-4xl leading-none">{String(i + 1).padStart(2, "0")}</span>
+                  <h3 className="mt-3 font-display font-semibold text-ink-strong text-lg">{s.title}</h3>
+                  <p className="mt-1.5 text-sm text-ink-muted leading-relaxed">{s.body}</p>
+                </motion.li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* 04 — What we stand for */}
+        <ChapterBand n="04" title="What we stand for" sub="Three commitments behind every course" flip />
+        <section className="px-6 sm:px-8 lg:px-16 py-20 md:py-28">
+          <div className="max-w-[1280px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-px bg-line rounded-2xl overflow-hidden border border-line">
             {VALUES.map((v, i) => (
-              <div key={v.title} className="aw-stack-card p-10 bg-white border border-line rounded-2xl hover:border-gold transition-colors duration-300" style={{ top: `${120 + i * 16}px` }}>
-                <div className="flex items-start gap-5">
-                  <v.icon size={30} weight="bold" className="text-gold-dark flex-shrink-0 mt-0.5" />
-                  <div>
-                    <h3 className="font-display text-xl font-semibold mb-2.5">{v.title}</h3>
-                    <p className="text-ink-muted text-[0.95rem] leading-relaxed">{v.body}</p>
-                  </div>
-                </div>
-              </div>
+              <motion.div key={v.title} {...reveal} transition={{ ...reveal.transition, delay: 0.1 + i * 0.15 }} className="bg-white p-8 md:p-10">
+                <v.icon size={30} weight="duotone" className="text-gold-dark" />
+                <h3 className="mt-5 font-display font-semibold text-ink-strong text-xl">{v.title}</h3>
+                <p className="mt-2.5 text-ink-muted leading-relaxed">{v.body}</p>
+              </motion.div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* DESIRE — Scrubbing story reveal */}
-      <section className="aw-scrub-block py-32 md:py-48 px-8 lg:px-16 bg-ink-strong relative overflow-hidden aw-grain">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,182,6,0.14)_0%,transparent_60%)]" />
-        <div className="max-w-[900px] mx-auto text-center relative">
-          <p className="font-display text-[clamp(1.6rem,3.4vw,2.8rem)] leading-[1.3] tracking-tight font-medium text-white">
-            {STORY.split(" ").map((w, i) => (
-              <span key={i} className="aw-scrub-word">{w}{"\u00A0"}</span>
-            ))}
-          </p>
-          <span className="inline-block mt-10 text-xs font-bold text-gold tracking-widest uppercase">A product by Nexora</span>
-        </div>
-      </section>
+          <p className="text-center mt-14 text-xs font-bold text-gold-dark tracking-widest uppercase">A product by Nexora</p>
+        </section>
+      </div>
 
       {/* ACTION */}
       <section className="py-32 md:py-48 px-8 lg:px-16 bg-white">

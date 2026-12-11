@@ -15,6 +15,7 @@ import { gsap, useGSAP } from "@/utils/gsap";
 import { api } from "@/lib/api";
 
 import { photo } from "@/lib/photos";
+import HeroBulb from "@/components/HeroBulb";
 import { Sheet as CertificateSheet, type CertificateData } from "@/views/CertificateView";
 
 // The real certificate design, filled with example details, for the "get certified" step.
@@ -197,12 +198,8 @@ export default function Home() {
           aria-roledescription="slide"
           aria-label={`1 of ${HERO_SLIDES.length}`}
         >
-          <img
-            src="/hero-bulb.png"
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover object-[82%_center] lg:object-left"
-          />
+          {/* The light bulb photo, swinging, tilting with the mouse and switching on and off. */}
+          <HeroBulb x={0.82} xWide={0} />
           {/* A soft pool of shade behind the words (and a darker floor), so they read clearly over the bulb's glow. */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_50%_at_50%_52%,rgba(0,0,0,0.55),transparent_75%)] pointer-events-none" />
           <div className="absolute inset-x-0 bottom-0 h-[35%] bg-gradient-to-t from-black/70 to-transparent pointer-events-none" />
